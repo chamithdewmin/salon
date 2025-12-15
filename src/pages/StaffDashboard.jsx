@@ -1,0 +1,58 @@
+import React, { useState, useEffect } from 'react'
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
+import EnterpriseSidebar from '../components/EnterpriseSidebar'
+import EnterpriseHeader from '../components/EnterpriseHeader'
+import EnterprisePOS from '../components/EnterprisePOS'
+import EnterpriseAppointments from '../components/EnterpriseAppointments'
+import EnterpriseServices from '../components/EnterpriseServices'
+import '../styles/DesignSystem.css'
+import '../styles/Layout.css'
+import '../styles/Dashboard.css'
+
+function StaffDashboard() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [activeView, setActiveView] = useState('cashier')
+
+  useEffect(() => {
+    const path = location.pathname.split('/').pop() || 'cashier'
+    setActiveView(path)
+  }, [location])
+
+  const handleNavigation = (view) => {
+    setActiveView(view)
+    navigate(`/staff/${view}`)
+  }
+
+  const getPageTitle = () => {
+    const path = location.pathname.split('/').pop() || 'pos'
+    const titles = {
+      pos: 'POS Billing',
+      cashier: 'POS Billing',
+      appointments: 'Appointments',
+      services: 'Services',
+    }
+    return titles[path] || 'POS Billing'
+  }
+
+  return (
+    <div className="app-layout">
+      <EnterpriseSidebar />
+      <div className="main-content">
+        <EnterpriseHeader pageTitle={getPageTitle()} />
+        <div className="content-container">
+          <Routes>
+            <Route path="cashier" element={<EnterprisePOS />} />
+            <Route path="pos" element={<EnterprisePOS />} />
+            <Route path="appointments" element={<EnterpriseAppointments />} />
+            <Route path="services" element={<EnterpriseServices />} />
+            <Route path="*" element={<EnterprisePOS />} />
+          </Routes>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default StaffDashboard
+

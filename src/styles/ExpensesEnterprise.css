@@ -1,0 +1,21 @@
+/* Enterprise Expenses Styles */
+
+.expenses-enterprise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.expenses-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .expenses-stats {
+    grid-template-columns: 1fr;
+  }
+}
+

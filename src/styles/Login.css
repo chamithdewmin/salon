@@ -1,0 +1,133 @@
+.login-container {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #1a1a1a;
+  padding: 20px;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 508px;
+  background-color: #1a1a1a;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  width: 308px;
+  height: auto;
+  margin-bottom: 20px;
+}
+
+.slogan {
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 270px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.username-input,
+.password-input {
+  width: 100%;
+  height: 45px;
+  padding: 10px 15px;
+  background-color: transparent;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.username-input:focus,
+.password-input:focus {
+  border-color: #00c20c;
+}
+
+.username-input::placeholder,
+.password-input::placeholder {
+  color: #999999;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.show-password-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.show-password-checkbox input[type="checkbox"] {
+  cursor: pointer;
+}
+
+.error-message {
+  color: #ff4444;
+  font-size: 14px;
+  text-align: center;
+  padding: 10px;
+  background-color: rgba(255, 68, 68, 0.1);
+  border-radius: 5px;
+}
+
+.login-button {
+  width: 100%;
+  height: 45px;
+  background-color: #00c20c;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.login-button:hover {
+  background-color: #1b5e20;
+}
+
+.login-button:active {
+  transform: scale(0.98);
+}
+
+.bio {
+  margin-top: 30px;
+  font-size: 13px;
+  color: #7f8c8d;
+  text-align: center;
+  max-width: 380px;
+  line-height: 1.5;
+}
+
+.copyright {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #95a5a6;
+  font-style: italic;
+  text-align: center;
+}
+

@@ -1,0 +1,21 @@
+/* Enterprise Reports Styles */
+
+.reports-enterprise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.report-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .report-filters {
+    flex-wrap: wrap;
+  }
+}
+

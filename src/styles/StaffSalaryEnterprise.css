@@ -1,0 +1,65 @@
+/* Enterprise Staff Salary Styles */
+
+.staff-salary-enterprise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.salary-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-lg);
+}
+
+.salary-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md) 0;
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-item-total {
+  padding-top: var(--spacing-lg);
+  margin-top: var(--spacing-md);
+  border-top: 2px solid var(--color-gray-300);
+}
+
+.detail-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.detail-item-total .detail-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-charcoal);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .salary-layout {
+    grid-template-columns: 1fr;
+  }
+}
+

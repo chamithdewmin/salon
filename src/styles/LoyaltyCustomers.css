@@ -1,0 +1,72 @@
+.loyalty-customers-container {
+  padding: 20px;
+  color: #ffffff;
+}
+
+.customers-content {
+  background-color: #2a2a2a;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #444;
+  border-radius: 5px;
+  background-color: #1a1a1a;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #2ea043;
+}
+
+.btn-refresh {
+  padding: 10px 20px;
+  background-color: #2ea043;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-refresh:hover {
+  background-color: #1b5e20;
+}
+
+.customers-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.customers-list th,
+.customers-list td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #444;
+}
+
+.customers-list th {
+  background-color: #1a1a1a;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.customers-list td {
+  color: #cccccc;
+}
+
+.customers-list tbody tr:hover {
+  background-color: #333;
+}
+

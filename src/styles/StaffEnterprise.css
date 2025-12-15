@@ -1,0 +1,127 @@
+/* Enterprise Staff Styles */
+
+.staff-enterprise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.staff-card-enterprise {
+  display: flex;
+  flex-direction: column;
+  padding: 0 !important;
+  overflow: hidden;
+  min-height: 100%;
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.staff-card-header {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.staff-card-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-charcoal);
+  margin: 0 0 6px 0;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.staff-card-role {
+  font-size: 14px;
+  color: var(--color-gray-600);
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.staff-card-body {
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+}
+
+.staff-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-gray-200);
+  min-height: 48px;
+}
+
+.staff-detail-row:first-child {
+  padding-top: 0;
+}
+
+.staff-detail-row:last-child {
+  border-bottom: none;
+}
+
+.staff-detail-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.staff-detail-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  text-align: right;
+}
+
+.staff-card-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--color-gray-200);
+  background-color: transparent;
+  margin-top: auto;
+}
+
+.staff-card-footer .btn-secondary {
+  border: 1px solid var(--color-gray-300);
+  background: var(--color-white);
+  color: var(--color-gray-900);
+}
+
+.staff-delete-btn {
+  margin-left: auto;
+  color: var(--color-gray-600);
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.staff-delete-btn:hover {
+  color: var(--color-error);
+  background-color: transparent;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .staff-grid {
+    grid-template-columns: 1fr;
+  }
+}
