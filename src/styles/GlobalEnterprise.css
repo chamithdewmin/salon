@@ -3,17 +3,19 @@
 .page-title {
   font-size: 32px;
   font-weight: 700;
-  color: var(--color-charcoal);
+  color: var(--color-text-primary);
   letter-spacing: -1px;
   margin-bottom: var(--spacing-sm);
   line-height: 1.2;
+  transition: color var(--transition-base);
 }
 
 .page-subtitle {
   font-size: 16px;
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   font-weight: 400;
   line-height: 1.5;
+  transition: color var(--transition-base);
 }
 
 .page-header-actions {
@@ -28,24 +30,27 @@
 .card-title {
   font-size: 18px;
   font-weight: 600;
-  color: var(--color-charcoal);
+  color: var(--color-text-primary);
   letter-spacing: -0.3px;
+  transition: color var(--transition-base);
 }
 
 .card-subtitle {
   font-size: 13px;
-  color: var(--color-gray-500);
+  color: var(--color-text-tertiary);
   font-weight: 400;
+  transition: color var(--transition-base);
 }
 
 .form-label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-gray-700);
+  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: var(--spacing-sm);
   display: block;
+  transition: color var(--transition-base);
 }
 
 .form-group {
@@ -66,7 +71,7 @@
   gap: var(--spacing-md);
   justify-content: flex-end;
   padding-top: var(--spacing-lg);
-  border-top: 1px solid var(--color-gray-200);
+  border-top: 1px solid var(--color-border);
 }
 
 .form-card {
@@ -88,19 +93,19 @@
 .table-cell-primary {
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-gray-900);
+  color: var(--color-text-primary);
 }
 
 .table-cell-secondary {
   font-size: 14px;
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
 }
 
 /* Empty States */
 .empty-state {
   padding: var(--spacing-3xl);
   text-align: center;
-  color: var(--color-gray-500);
+  color: var(--color-text-tertiary);
 }
 
 .empty-state-icon {
@@ -112,13 +117,13 @@
 .empty-state-title {
   font-size: 18px;
   font-weight: 600;
-  color: var(--color-gray-700);
+  color: var(--color-text-secondary);
   margin-bottom: var(--spacing-sm);
 }
 
 .empty-state-description {
   font-size: 14px;
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
 }
 
 /* Loading States */
@@ -126,8 +131,8 @@
   display: inline-block;
   width: 20px;
   height: 20px;
-  border: 2px solid var(--color-gray-200);
-  border-top-color: var(--color-charcoal);
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
 }
@@ -150,15 +155,27 @@
 }
 
 *::-webkit-scrollbar-track {
-  background: var(--color-gray-100);
+  background: var(--color-bg-tertiary);
 }
 
 *::-webkit-scrollbar-thumb {
-  background: var(--color-gray-300);
+  background: var(--color-text-tertiary);
   border-radius: 4px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--color-gray-400);
+  background: var(--color-text-secondary);
+}
+
+[data-theme="dark"] *::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+[data-theme="dark"] *::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+}
+
+[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
 }
 

@@ -1,8 +1,13 @@
-import React from 'react'
-import { SearchIcon, CalendarIcon, BellIcon, HelpIcon } from './icons/Icons'
+import React, { useState } from 'react'
+import { SearchIcon, CalendarIcon, BellIcon, SunIcon, MoonIcon } from './icons/Icons'
+import { useTheme } from '../context/ThemeContext'
+import CalendarPopup from './CalendarPopup'
 import '../styles/Layout.css'
 
 function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
+  const { theme, toggleTheme } = useTheme()
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false)
+
   return (
     <div className="top-header">
       <div className="header-left">
@@ -17,15 +22,23 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
       </div>
 
       <div className="header-right">
-        <button className="header-icon-btn" title="Calendar">
+        <button 
+          className="header-icon-btn" 
+          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          onClick={toggleTheme}
+        >
+          {theme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+        </button>
+        <button 
+          className="header-icon-btn" 
+          title="Calendar"
+          onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+        >
           <CalendarIcon size={18} />
         </button>
         <button className="header-icon-btn" title="Notifications">
           <BellIcon size={18} />
           <span className="badge"></span>
-        </button>
-        <button className="header-icon-btn" title="Help">
-          <HelpIcon size={18} />
         </button>
         <div className="user-profile">
           <div className="user-avatar">A</div>
@@ -35,6 +48,15 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
           </div>
         </div>
       </div>
+      
+      <CalendarPopup
+        isOpen={isCalendarOpen}
+        onClose={() => setIsCalendarOpen(false)}
+        onDateSelect={(date) => {
+          console.log('Selected date:', date)
+          // You can add custom logic here when a date is selected
+        }}
+      />
     </div>
   )
 }

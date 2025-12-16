@@ -23,7 +23,7 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--spacing-md) 0;
-  border-bottom: 1px solid var(--color-gray-200);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .detail-item:last-child {
@@ -33,27 +33,29 @@
 .detail-item-total {
   padding-top: var(--spacing-lg);
   margin-top: var(--spacing-md);
-  border-top: 2px solid var(--color-gray-300);
+  border-top: 2px solid var(--color-border);
 }
 
 .detail-label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  transition: color var(--transition-base);
 }
 
 .detail-value {
   font-size: 16px;
   font-weight: 600;
-  color: var(--color-gray-900);
+  color: var(--color-text-primary);
+  transition: color var(--transition-base);
 }
 
 .detail-item-total .detail-value {
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-charcoal);
+  color: var(--color-text-primary);
 }
 
 /* Responsive */

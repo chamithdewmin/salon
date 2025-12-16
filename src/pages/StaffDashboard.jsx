@@ -5,9 +5,11 @@ import EnterpriseHeader from '../components/EnterpriseHeader'
 import EnterprisePOS from '../components/EnterprisePOS'
 import EnterpriseAppointments from '../components/EnterpriseAppointments'
 import EnterpriseServices from '../components/EnterpriseServices'
+import SalaryCalculator from '../components/SalaryCalculator'
 import '../styles/DesignSystem.css'
 import '../styles/Layout.css'
 import '../styles/Dashboard.css'
+import '../styles/ChartTheme.css'
 
 function StaffDashboard() {
   const navigate = useNavigate()
@@ -31,6 +33,7 @@ function StaffDashboard() {
       cashier: 'POS Billing',
       appointments: 'Appointments',
       services: 'Services',
+      salary: 'My Salary',
     }
     return titles[path] || 'POS Billing'
   }
@@ -46,6 +49,7 @@ function StaffDashboard() {
             <Route path="pos" element={<EnterprisePOS />} />
             <Route path="appointments" element={<EnterpriseAppointments />} />
             <Route path="services" element={<EnterpriseServices />} />
+            <Route path="salary" element={<SalaryCalculator />} />
             <Route path="*" element={<EnterprisePOS />} />
           </Routes>
         </div>

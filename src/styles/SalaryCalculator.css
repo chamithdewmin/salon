@@ -1,0 +1,424 @@
+.salary-calculator {
+  padding: var(--spacing-xl);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.salary-header {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.salary-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+  letter-spacing: -0.5px;
+  transition: color var(--transition-base);
+}
+
+.salary-subtitle {
+  font-size: 16px;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-base);
+}
+
+.salary-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.salary-filters {
+  padding: 0;
+  overflow: hidden;
+}
+
+.filter-header {
+  padding: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filter-body {
+  padding: var(--spacing-xl);
+}
+
+.date-range-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.filter-footer {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-tertiary);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+}
+
+.label-icon {
+  color: var(--color-text-tertiary);
+}
+
+.salary-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.salary-summary .card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.salary-summary .card-body {
+  padding: var(--spacing-xl);
+}
+
+.summary-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.info-card {
+  padding: var(--spacing-md);
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.info-label {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--spacing-xs);
+}
+
+.info-value {
+  font-size: 16px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.salary-breakdown {
+  margin-bottom: var(--spacing-xl);
+  padding: var(--spacing-xl);
+  background: linear-gradient(135deg, var(--color-bg-tertiary) 0%, var(--color-bg-secondary) 100%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+}
+
+.breakdown-header {
+  margin-bottom: var(--spacing-lg);
+}
+
+.breakdown-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.breakdown-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-lg);
+  background: var(--color-card-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  transition: all var(--transition-base);
+}
+
+.breakdown-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.breakdown-item.earnings-item {
+  border-left: 3px solid var(--color-success);
+}
+
+.breakdown-item.total {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  border-color: var(--color-primary);
+  padding: var(--spacing-xl);
+  margin-top: var(--spacing-md);
+}
+
+.breakdown-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.breakdown-label {
+  font-size: 16px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.breakdown-item.total .breakdown-label {
+  color: var(--color-white);
+  font-size: 18px;
+}
+
+.breakdown-description {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.breakdown-item.total .breakdown-description {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.breakdown-value {
+  font-size: 20px;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  text-align: right;
+}
+
+.breakdown-value.earnings {
+  color: var(--color-success);
+}
+
+.breakdown-value.total {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.breakdown-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--spacing-sm) 0;
+}
+
+.salary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-lg);
+  padding-top: var(--spacing-xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-base);
+}
+
+.stat-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.stat-icon {
+  font-size: 32px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--spacing-xs);
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.appointments-list {
+  padding: 0;
+  overflow: hidden;
+}
+
+.appointments-list .card-header {
+  padding: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.appointments-list .card-body {
+  padding: var(--spacing-xl);
+}
+
+.table-container {
+  overflow-x: auto;
+  margin-top: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.table {
+  margin: 0;
+}
+
+.table thead {
+  background: var(--color-bg-tertiary);
+}
+
+.table tfoot {
+  background: var(--color-bg-tertiary);
+  font-weight: 600;
+}
+
+.table-footer {
+  border-top: 2px solid var(--color-border);
+}
+
+.footer-label {
+  text-align: right;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.footer-value {
+  font-size: 18px;
+  color: var(--color-success);
+  font-weight: 700;
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.commission-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--color-border);
+}
+
+.earnings-cell {
+  color: var(--color-success);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--color-white);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin-right: var(--spacing-xs);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Button disabled state */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .salary-calculator {
+    padding: var(--spacing-md);
+  }
+
+  .filter-header,
+  .filter-body,
+  .filter-footer {
+    padding: var(--spacing-lg);
+  }
+
+  .date-range-group {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-info {
+    grid-template-columns: 1fr;
+  }
+
+  .salary-breakdown {
+    padding: var(--spacing-lg);
+  }
+
+  .breakdown-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+
+  .breakdown-value {
+    text-align: left;
+    width: 100%;
+  }
+
+  .salary-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .table-container {
+    overflow-x: scroll;
+  }
+
+  .appointments-list .card-header,
+  .appointments-list .card-body {
+    padding: var(--spacing-lg);
+  }
+}

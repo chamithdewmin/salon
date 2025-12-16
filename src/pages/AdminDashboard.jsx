@@ -12,9 +12,12 @@ import EnterpriseExpenses from '../components/EnterpriseExpenses'
 import EnterpriseReports from '../components/EnterpriseReports'
 import EnterpriseStaffSalary from '../components/EnterpriseStaffSalary'
 import EnterpriseSMS from '../components/EnterpriseSMS'
+import Settings from '../components/Settings'
+import SalaryCalculator from '../components/SalaryCalculator'
 import '../styles/DesignSystem.css'
 import '../styles/Layout.css'
 import '../styles/Dashboard.css'
+import '../styles/ChartTheme.css'
 
 function AdminDashboard() {
   const navigate = useNavigate()
@@ -44,6 +47,8 @@ function AdminDashboard() {
       expenses: 'Expenses',
       sms: 'SMS Sender',
       reports: 'Reports & Analytics',
+      settings: 'Settings',
+      salary: 'Salary Calculator',
     }
     return titles[path] || 'Dashboard'
   }
@@ -66,6 +71,8 @@ function AdminDashboard() {
             <Route path="add-staff" element={<EnterpriseStaff />} />
             <Route path="sms" element={<EnterpriseSMS />} />
             <Route path="reports" element={<EnterpriseReports />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="salary" element={<SalaryCalculator />} />
             <Route path="*" element={<EnterpriseDashboard />} />
           </Routes>
         </div>

@@ -30,14 +30,14 @@ function EnterpriseSidebar() {
     { id: 'customers', label: 'Customers', icon: UsersIcon, path: '/admin/customers' },
     { id: 'staff', label: 'Staff', icon: UserIcon, path: '/admin/add-staff' },
     { id: 'services', label: 'Services', icon: ScissorsIcon, path: '/admin/services' },
-    { id: 'inventory', label: 'Inventory', icon: PackageIcon, path: '/admin/inventory' },
     { id: 'reports', label: 'Reports', icon: ChartIcon, path: '/admin/reports' },
+    { id: 'salary', label: 'Salary Calculator', icon: PaymentIcon, path: '/admin/salary' },
   ]
 
   const staffMenuItems = [
     { id: 'pos', label: 'POS Billing', icon: PaymentIcon, path: '/staff/cashier' },
     { id: 'appointments', label: 'Appointments', icon: CalendarIcon, path: '/staff/appointments' },
-    { id: 'services', label: 'Services', icon: ScissorsIcon, path: '/staff/services' },
+    { id: 'salary', label: 'My Salary', icon: PaymentIcon, path: '/staff/salary' },
   ]
 
   const menuItems = isAdmin ? adminMenuItems : staffMenuItems
@@ -95,22 +95,24 @@ function EnterpriseSidebar() {
           })}
         </div>
 
-        <div className="nav-section">
-          <div className="nav-section-title">General</div>
-          {generalItems.map((item) => {
-            const IconComponent = item.icon
-            return (
-              <div
-                key={item.id}
-                className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
-                onClick={() => handleNavigation(item.path)}
-              >
-                <IconComponent className="nav-item-icon" size={20} />
-                <span>{item.label}</span>
-              </div>
-            )
-          })}
-        </div>
+        {isAdmin && (
+          <div className="nav-section">
+            <div className="nav-section-title">General</div>
+            {generalItems.map((item) => {
+              const IconComponent = item.icon
+              return (
+                <div
+                  key={item.id}
+                  className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
+                  onClick={() => handleNavigation(item.path)}
+                >
+                  <IconComponent className="nav-item-icon" size={20} />
+                  <span>{item.label}</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </nav>
 
       <div className="sidebar-footer">

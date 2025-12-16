@@ -5,15 +5,16 @@
 .app-layout {
   display: flex;
   min-height: 100vh;
-  background-color: var(--color-gray-50);
+  background-color: var(--color-bg-primary);
+  transition: background-color var(--transition-base);
 }
 
 /* Sidebar */
 .sidebar {
   width: var(--sidebar-width);
   height: 100vh;
-  background: var(--color-white);
-  border-right: 1px solid var(--color-gray-200);
+  background: var(--color-card-bg);
+  border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -21,11 +22,12 @@
   top: 0;
   z-index: 100;
   box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-base), border-color var(--transition-base);
 }
 
 .sidebar-header {
   padding: var(--spacing-lg);
-  border-bottom: 1px solid var(--color-gray-200);
+  border-bottom: 1px solid var(--color-border);
   min-height: var(--header-height);
   display: flex;
   align-items: center;
@@ -34,8 +36,9 @@
 .sidebar-logo {
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-charcoal);
+  color: var(--color-text-primary);
   letter-spacing: -0.5px;
+  transition: color var(--transition-base);
 }
 
 .sidebar-nav {
@@ -54,8 +57,9 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: var(--color-gray-500);
+  color: var(--color-text-tertiary);
   margin-bottom: var(--spacing-sm);
+  transition: color var(--transition-base);
 }
 
 .nav-item {
@@ -65,7 +69,7 @@
   padding: 10px var(--spacing-md);
   margin-bottom: 2px;
   border-radius: var(--radius-md);
-  color: var(--color-gray-700);
+  color: var(--color-text-secondary);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -74,14 +78,19 @@
 }
 
 .nav-item:hover {
-  background-color: var(--color-gray-50);
-  color: var(--color-gray-900);
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
 }
 
 .nav-item.active {
-  background-color: var(--color-gray-100);
-  color: var(--color-charcoal);
+  background-color: var(--color-primary);
+  color: var(--color-white);
   font-weight: 600;
+}
+
+[data-theme="dark"] .nav-item.active {
+  background-color: var(--color-primary);
+  color: var(--color-white);
 }
 
 .nav-item-icon {
@@ -90,16 +99,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
+  transition: color var(--transition-base);
 }
 
 .nav-item.active .nav-item-icon {
-  color: var(--color-charcoal);
+  color: var(--color-white);
 }
 
 .sidebar-footer {
   padding: var(--spacing-lg);
-  border-top: 1px solid var(--color-gray-200);
+  border-top: 1px solid var(--color-border);
 }
 
 /* Main Content Area */
@@ -114,8 +124,8 @@
 /* Top Header Bar */
 .top-header {
   height: var(--header-height);
-  background: var(--color-white);
-  border-bottom: 1px solid var(--color-gray-200);
+  background: var(--color-card-bg);
+  border-bottom: 1px solid var(--color-border);
   padding: 0 var(--spacing-xl);
   display: flex;
   align-items: center;
@@ -124,6 +134,7 @@
   top: 0;
   z-index: 50;
   box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-base), border-color var(--transition-base);
 }
 
 .header-left {
@@ -135,8 +146,9 @@
 .header-title {
   font-size: 20px;
   font-weight: 600;
-  color: var(--color-charcoal);
+  color: var(--color-text-primary);
   letter-spacing: -0.3px;
+  transition: color var(--transition-base);
 }
 
 .header-search {
@@ -148,16 +160,21 @@
   width: 100%;
   padding: 8px 16px 8px 40px;
   font-size: 14px;
-  background-color: var(--color-gray-50);
-  border: 1px solid var(--color-gray-200);
+  background-color: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   transition: all var(--transition-base);
+  color: var(--color-text-primary);
 }
 
 .header-search input:focus {
-  background-color: var(--color-white);
-  border-color: var(--color-gray-300);
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+  background-color: var(--color-input-bg);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(26, 107, 58, 0.1);
+}
+
+[data-theme="dark"] .header-search input:focus {
+  box-shadow: 0 0 0 3px rgba(26, 107, 58, 0.3);
 }
 
 .header-search-icon {
@@ -167,7 +184,7 @@
   transform: translateY(-50%);
   width: 18px;
   height: 18px;
-  color: var(--color-gray-400);
+  color: var(--color-text-tertiary);
   pointer-events: none;
 }
 
@@ -184,7 +201,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -193,12 +210,12 @@
 }
 
 .header-icon-btn svg {
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
 }
 
 .header-icon-btn:hover {
-  background-color: var(--color-gray-100);
-  color: var(--color-gray-900);
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
 }
 
 .header-icon-btn .badge {
@@ -223,14 +240,14 @@
 }
 
 .user-profile:hover {
-  background-color: var(--color-gray-100);
+  background-color: var(--color-bg-tertiary);
 }
 
 .user-avatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-gray-300) 0%, var(--color-gray-400) 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,14 +264,16 @@
 .user-name {
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-gray-900);
+  color: var(--color-text-primary);
   line-height: 1.2;
+  transition: color var(--transition-base);
 }
 
 .user-role {
   font-size: 12px;
-  color: var(--color-gray-500);
+  color: var(--color-text-secondary);
   line-height: 1.2;
+  transition: color var(--transition-base);
 }
 
 /* Content Container */
@@ -264,6 +283,8 @@
   max-width: var(--max-content-width);
   width: 100%;
   margin: 0 auto;
+  background-color: var(--color-bg-primary);
+  transition: background-color var(--transition-base);
 }
 
 /* Page Header */
@@ -274,16 +295,18 @@
 .page-title {
   font-size: 32px;
   font-weight: 700;
-  color: var(--color-charcoal);
+  color: var(--color-text-primary);
   letter-spacing: -1px;
   margin-bottom: var(--spacing-sm);
   line-height: 1.2;
+  transition: color var(--transition-base);
 }
 
 .page-subtitle {
   font-size: 16px;
-  color: var(--color-gray-600);
+  color: var(--color-text-secondary);
   font-weight: 400;
+  transition: color var(--transition-base);
 }
 
 /* Grid Layouts */

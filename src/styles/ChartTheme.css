@@ -1,0 +1,85 @@
+/* Global Chart Theme Styles for Dark Mode */
+
+/* Recharts wrapper */
+.recharts-wrapper {
+  background: transparent !important;
+}
+
+/* Grid lines */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  transition: stroke var(--transition-base);
+}
+
+[data-theme="dark"] .recharts-cartesian-grid-horizontal line,
+[data-theme="dark"] .recharts-cartesian-grid-vertical line {
+  stroke: var(--color-border) !important;
+  opacity: 0.3;
+}
+
+/* Axis labels and ticks */
+.recharts-xAxis .recharts-cartesian-axis-tick-value,
+.recharts-yAxis .recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-secondary);
+  transition: fill var(--transition-base);
+}
+
+[data-theme="dark"] .recharts-xAxis .recharts-cartesian-axis-tick-value,
+[data-theme="dark"] .recharts-yAxis .recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-secondary);
+}
+
+/* Axis lines */
+.recharts-cartesian-axis-line {
+  stroke: var(--color-border);
+  transition: stroke var(--transition-base);
+}
+
+[data-theme="dark"] .recharts-cartesian-axis-line {
+  stroke: var(--color-border);
+}
+
+/* Tooltip */
+.recharts-default-tooltip {
+  background: var(--color-card-bg) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: var(--spacing-sm) var(--spacing-md) !important;
+}
+
+.recharts-tooltip-label {
+  color: var(--color-text-primary) !important;
+  font-weight: 600;
+  margin-bottom: var(--spacing-xs);
+  font-size: 13px;
+}
+
+.recharts-tooltip-item {
+  color: var(--color-text-primary) !important;
+  font-size: 13px;
+}
+
+.recharts-tooltip-item-name {
+  color: var(--color-text-secondary) !important;
+}
+
+.recharts-tooltip-item-value {
+  color: var(--color-text-primary) !important;
+  font-weight: 600;
+}
+
+/* Legend */
+.recharts-legend-wrapper {
+  color: var(--color-text-primary);
+}
+
+.recharts-legend-item-text {
+  color: var(--color-text-primary) !important;
+  fill: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .recharts-legend-item-text {
+  color: var(--color-text-secondary) !important;
+  fill: var(--color-text-secondary) !important;
+}

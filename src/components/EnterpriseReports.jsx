@@ -3,15 +3,30 @@ import {
   BarChart, Bar, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts'
+import { useTheme } from '../context/ThemeContext'
 import '../styles/ReportsEnterprise.css'
 import '../styles/GlobalEnterprise.css'
+import '../styles/ChartTheme.css'
 
 function EnterpriseReports() {
+  const { theme } = useTheme()
   const [reportType, setReportType] = useState('sales')
   const [dateRange, setDateRange] = useState({
     start: new Date(new Date().setDate(1)).toISOString().split('T')[0],
     end: new Date().toISOString().split('T')[0],
   })
+
+  // Theme-aware colors
+  const isDark = theme === 'dark'
+  const chartColors = {
+    grid: isDark ? '#262626' : '#e5e5e5',
+    axis: isDark ? '#a3a3a3' : '#737373',
+    bar1: isDark ? '#1a6b3a' : '#171717',
+    bar2: isDark ? '#2d8a4f' : '#737373',
+    tooltipBg: isDark ? '#1a1a1a' : '#ffffff',
+    tooltipBorder: isDark ? '#262626' : '#e5e5e5',
+    tooltipText: isDark ? '#f5f5f5' : '#171717',
+  }
 
   const salesData = [
     { month: 'Jan', sales: 45000, revenue: 42000 },
@@ -72,18 +87,27 @@ function EnterpriseReports() {
             <div className="card-body">
               <ResponsiveContainer width="100%" height={400}>
                 <BarChart data={salesData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                  <XAxis dataKey="month" stroke="#737373" tick={{ fill: '#737373', fontSize: 12 }} />
-                  <YAxis stroke="#737373" tick={{ fill: '#737373', fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                  <XAxis 
+                    dataKey="month" 
+                    stroke={chartColors.axis} 
+                    tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                  />
+                  <YAxis 
+                    stroke={chartColors.axis} 
+                    tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                  />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e5e5e5',
+                      backgroundColor: chartColors.tooltipBg,
+                      border: `1px solid ${chartColors.tooltipBorder}`,
                       borderRadius: '8px',
+                      color: chartColors.tooltipText,
                     }}
+                    labelStyle={{ color: chartColors.tooltipText }}
                   />
-                  <Bar dataKey="sales" fill="#171717" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="revenue" fill="#737373" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="sales" fill={chartColors.bar1} radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="revenue" fill={chartColors.bar2} radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

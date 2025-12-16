@@ -3,13 +3,14 @@ import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts'
+import { useTheme } from '../context/ThemeContext'
 import { DollarIcon, ChartIcon, CalendarIcon, UserIcon } from './icons/Icons'
 import '../styles/DashboardEnterprise.css'
 import '../styles/GlobalEnterprise.css'
-
-const COLORS = ['#171717', '#404040', '#737373', '#a3a3a3']
+import '../styles/ChartTheme.css'
 
 function EnterpriseDashboard() {
+  const { theme } = useTheme()
   const [stats, setStats] = useState({
     dailyRevenue: 0,
     monthlySales: 0,
@@ -20,6 +21,21 @@ function EnterpriseDashboard() {
   const [revenueData, setRevenueData] = useState([])
   const [serviceData, setServiceData] = useState([])
   const [recentTransactions, setRecentTransactions] = useState([])
+
+  // Theme-aware colors
+  const isDark = theme === 'dark'
+  const COLORS = isDark 
+    ? ['#1a6b3a', '#2d8a4f', '#22c55e', '#4ade80'] // Dark green shades
+    : ['#171717', '#404040', '#737373', '#a3a3a3'] // Gray shades
+  
+  const chartColors = {
+    grid: isDark ? '#262626' : '#e5e5e5',
+    axis: isDark ? '#a3a3a3' : '#737373',
+    line: isDark ? '#1a6b3a' : '#171717',
+    tooltipBg: isDark ? '#1a1a1a' : '#ffffff',
+    tooltipBorder: isDark ? '#262626' : '#e5e5e5',
+    tooltipText: isDark ? '#f5f5f5' : '#171717',
+  }
 
   useEffect(() => {
     loadDashboardData()
@@ -121,23 +137,33 @@ function EnterpriseDashboard() {
           <div className="chart-content">
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={revenueData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                <XAxis dataKey="day" stroke="#737373" tick={{ fill: '#737373', fontSize: 12 }} />
-                <YAxis stroke="#737373" tick={{ fill: '#737373', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                <XAxis 
+                  dataKey="day" 
+                  stroke={chartColors.axis} 
+                  tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                />
+                <YAxis 
+                  stroke={chartColors.axis} 
+                  tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e5e5e5',
+                    backgroundColor: chartColors.tooltipBg,
+                    border: `1px solid ${chartColors.tooltipBorder}`,
                     borderRadius: '8px',
                     padding: '8px 12px',
+                    color: chartColors.tooltipText,
                   }}
+                  labelStyle={{ color: chartColors.tooltipText }}
                 />
                 <Line
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#171717"
+                  stroke={chartColors.line}
                   strokeWidth={2}
-                  dot={{ fill: '#171717', r: 4 }}
+                  dot={{ fill: chartColors.line, r: 4 }}
+                  activeDot={{ r: 6, fill: chartColors.line }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -166,10 +192,12 @@ function EnterpriseDashboard() {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e5e5e5',
+                    backgroundColor: chartColors.tooltipBg,
+                    border: `1px solid ${chartColors.tooltipBorder}`,
                     borderRadius: '8px',
+                    color: chartColors.tooltipText,
                   }}
+                  labelStyle={{ color: chartColors.tooltipText }}
                 />
               </PieChart>
             </ResponsiveContainer>

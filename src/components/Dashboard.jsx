@@ -5,11 +5,11 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from 'recharts'
 import { format } from 'date-fns'
+import { useTheme } from '../context/ThemeContext'
 import '../styles/DashboardPage.css'
 
-const COLORS = ['#2ea043', '#1b5e20', '#4caf50', '#8bc34a', '#a5d6a7']
-
 function Dashboard() {
+  const { theme } = useTheme()
   const [stats, setStats] = useState({
     netIncome: 0,
     totalReturn: 0,
@@ -23,6 +23,22 @@ function Dashboard() {
   const [salesReport, setSalesReport] = useState([])
   const [transactions, setTransactions] = useState([])
   const [loading, setLoading] = useState(true)
+
+  // Theme-aware colors
+  const isDark = theme === 'dark'
+  const COLORS = isDark 
+    ? ['#1a6b3a', '#2d8a4f', '#22c55e', '#4ade80', '#86efac'] // Dark green shades
+    : ['#2ea043', '#1b5e20', '#4caf50', '#8bc34a', '#a5d6a7'] // Light green shades
+  
+  const chartColors = {
+    grid: isDark ? '#262626' : '#e0e0e0',
+    axis: isDark ? '#a3a3a3' : '#666',
+    tooltipBg: isDark ? '#1a1a1a' : '#ffffff',
+    tooltipBorder: isDark ? '#262626' : '#e5e5e5',
+    tooltipText: isDark ? '#f5f5f5' : '#171717',
+    income: isDark ? '#1a6b3a' : '#2ea043',
+    expenses: isDark ? '#4ade80' : '#a5d6a7',
+  }
 
   useEffect(() => {
     loadDashboardData()
@@ -89,9 +105,9 @@ function Dashboard() {
 
       // Sales report data
       setSalesReport([
-        { name: 'Services Available', value: 15, color: '#a5d6a7' },
-        { name: 'Active Appointments', value: 23, color: '#2ea043' },
-        { name: 'Completed Today', value: 48, color: '#4caf50' },
+        { name: 'Services Available', value: 15, color: isDark ? '#4ade80' : '#a5d6a7' },
+        { name: 'Active Appointments', value: 23, color: isDark ? '#1a6b3a' : '#2ea043' },
+        { name: 'Completed Today', value: 48, color: isDark ? '#22c55e' : '#4caf50' },
       ])
 
       setLoading(false)
@@ -230,7 +246,15 @@ function Dashboard() {
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: chartColors.tooltipBg,
+                      border: `1px solid ${chartColors.tooltipBorder}`,
+                      borderRadius: '8px',
+                      color: chartColors.tooltipText,
+                    }}
+                    labelStyle={{ color: chartColors.tooltipText }}
+                  />
                 </PieChart>
               </ResponsiveContainer>
               <div className="performance-center-text">
@@ -280,11 +304,11 @@ function Dashboard() {
             <div className="card-title">Revenue</div>
             <div className="revenue-legend">
               <div className="legend-item">
-                <span className="legend-color" style={{ backgroundColor: '#2ea043' }}></span>
+                <span className="legend-color" style={{ backgroundColor: chartColors.income }}></span>
                 <span>Income</span>
               </div>
               <div className="legend-item">
-                <span className="legend-color" style={{ backgroundColor: '#a5d6a7' }}></span>
+                <span className="legend-color" style={{ backgroundColor: chartColors.expenses }}></span>
                 <span>Expenses</span>
               </div>
             </div>
@@ -295,12 +319,27 @@ function Dashboard() {
             <div className="revenue-chart">
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-                  <XAxis dataKey="month" stroke="#666" />
-                  <YAxis stroke="#666" />
-                  <Tooltip />
-                  <Bar dataKey="income" fill="#2ea043" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="expenses" fill="#a5d6a7" radius={[8, 8, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                  <XAxis 
+                    dataKey="month" 
+                    stroke={chartColors.axis} 
+                    tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                  />
+                  <YAxis 
+                    stroke={chartColors.axis} 
+                    tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: chartColors.tooltipBg,
+                      border: `1px solid ${chartColors.tooltipBorder}`,
+                      borderRadius: '8px',
+                      color: chartColors.tooltipText,
+                    }}
+                    labelStyle={{ color: chartColors.tooltipText }}
+                  />
+                  <Bar dataKey="income" fill={chartColors.income} radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="expenses" fill={chartColors.expenses} radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -314,13 +353,30 @@ function Dashboard() {
             <div className="sales-chart">
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={salesReport} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-                  <XAxis type="number" stroke="#666" />
-                  <YAxis dataKey="name" type="category" stroke="#666" />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                  <XAxis 
+                    type="number" 
+                    stroke={chartColors.axis} 
+                    tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                  />
+                  <YAxis 
+                    dataKey="name" 
+                    type="category" 
+                    stroke={chartColors.axis} 
+                    tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: chartColors.tooltipBg,
+                      border: `1px solid ${chartColors.tooltipBorder}`,
+                      borderRadius: '8px',
+                      color: chartColors.tooltipText,
+                    }}
+                    labelStyle={{ color: chartColors.tooltipText }}
+                  />
                   <Bar dataKey="value" radius={[0, 8, 8, 0]}>
                     {salesReport.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Bar>
                 </BarChart>

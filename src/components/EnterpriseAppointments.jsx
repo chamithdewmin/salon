@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react'
-import { EditIcon, TrashIcon, PlusIcon } from './icons/Icons'
+import { EditIcon, TrashIcon, PlusIcon, XIcon } from './icons/Icons'
+import { 
+  sendSms, 
+  generateConfirmationMessage, 
+  generateCancellationMessage,
+  generateUpdateMessage
+} from '../services/smsService'
 import '../styles/AppointmentsEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -8,6 +14,17 @@ function EnterpriseAppointments() {
   const [appointments, setAppointments] = useState([])
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
   const [filter, setFilter] = useState('all') // 'all', 'today', 'upcoming', 'completed'
+  const [showForm, setShowForm] = useState(false)
+  const [formData, setFormData] = useState({
+    clientName: '',
+    phone: '',
+    date: new Date().toISOString().split('T')[0],
+    time: '10:00',
+    service: '',
+    staff: '',
+    status: 'pending',
+  })
+  const [editingId, setEditingId] = useState(null)
 
   useEffect(() => {
     loadAppointments()
@@ -53,11 +70,104 @@ function EnterpriseAppointments() {
     const badges = {
       confirmed: 'badge-success',
       pending: 'badge-warning',
+      updated: 'badge-neutral',
       completed: 'badge-neutral',
       cancelled: 'badge-error',
     }
     return badges[status] || 'badge-neutral'
   }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    
+    const isEditing = !!editingId
+    const oldAppointment = isEditing ? appointments.find(a => a.id === editingId) : null
+    const statusChanged = isEditing && oldAppointment && oldAppointment.status !== formData.status
+    
+    if (isEditing) {
+      setAppointments(appointments.map(a => a.id === editingId ? { ...a, ...formData } : a))
+    } else {
+      setAppointments([...appointments, { id: Date.now(), ...formData }])
+    }
+    
+    // Send SMS based on status
+    // Send SMS for: confirmed, cancelled, or updated
+    // Don't send SMS for: pending or completed
+    // For "updated" status: always send SMS when selected
+    // For "confirmed" or "cancelled": send SMS if new appointment or status changed to that
+    const isUpdateStatus = formData.status === 'updated'
+    const isConfirmOrCancel = formData.status === 'confirmed' || formData.status === 'cancelled'
+    const shouldSendSMS = (isUpdateStatus || (isConfirmOrCancel && (!isEditing || statusChanged)))
+    
+    if (shouldSendSMS && formData.phone) {
+      try {
+        let message = ''
+        if (formData.status === 'confirmed') {
+          message = generateConfirmationMessage(
+            formData.clientName,
+            formData.date,
+            formData.time,
+            formData.service
+          )
+        } else if (formData.status === 'cancelled') {
+          message = generateCancellationMessage(
+            formData.clientName,
+            formData.date,
+            formData.time
+          )
+        } else if (formData.status === 'updated') {
+          message = generateUpdateMessage(
+            formData.clientName,
+            formData.date,
+            formData.time,
+            formData.service
+          )
+        }
+        
+        if (message) {
+          const success = await sendSms(formData.phone, message)
+          if (success) {
+            alert(`Appointment ${isEditing ? 'updated' : 'created'} and SMS sent successfully!`)
+          } else {
+            alert(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
+          }
+        }
+      } catch (error) {
+        console.error('Error sending SMS:', error)
+        alert(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
+      }
+    } else {
+      alert(`Appointment ${isEditing ? 'updated' : 'created'} successfully!`)
+    }
+    
+    setFormData({
+      clientName: '',
+      phone: '',
+      date: new Date().toISOString().split('T')[0],
+      time: '10:00',
+      service: '',
+      staff: '',
+      status: 'pending',
+    })
+    setShowForm(false)
+    setEditingId(null)
+  }
+
+  const handleEdit = (appointment) => {
+    setFormData(appointment)
+    setEditingId(appointment.id)
+    setShowForm(true)
+  }
+
+  const handleDelete = (id) => {
+    if (confirm('Are you sure you want to delete this appointment?')) {
+      setAppointments(appointments.filter(a => a.id !== id))
+    }
+  }
+
+  // Mock data for dropdowns
+  const services = ['Haircut', 'Beard Trim', 'Styling', 'Hair Wash', 'Facial']
+  const staffMembers = ['John Smith', 'Jane Doe', 'Bob Johnson']
 
   return (
     <div className="appointments-enterprise">
@@ -93,12 +203,150 @@ function EnterpriseAppointments() {
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
           />
-          <button className="btn btn-primary">
+          <button 
+            className="btn btn-primary"
+            onClick={() => {
+              setShowForm(true)
+              setFormData({
+                clientName: '',
+                phone: '',
+                date: new Date().toISOString().split('T')[0],
+                time: '10:00',
+                service: '',
+                staff: '',
+                status: 'pending',
+              })
+              setEditingId(null)
+            }}
+          >
             <PlusIcon size={16} style={{ marginRight: '4px' }} />
             New Appointment
           </button>
         </div>
       </div>
+
+      {showForm && (
+        <div className="card form-card">
+          <div className="card-header">
+            <h3 className="card-title">{editingId ? 'Edit Appointment' : 'New Appointment'}</h3>
+            <button
+              className="btn-ghost btn-sm"
+              onClick={() => {
+                setShowForm(false)
+                setFormData({
+                  clientName: '',
+                  phone: '',
+                  date: new Date().toISOString().split('T')[0],
+                  time: '10:00',
+                  service: '',
+                  staff: '',
+                  status: 'pending',
+                })
+                setEditingId(null)
+              }}
+            >
+              <XIcon size={18} />
+            </button>
+          </div>
+          <form onSubmit={handleSubmit} className="card-body">
+            <div className="form-grid">
+              <div className="form-group">
+                <label className="form-label">Client Name</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={formData.clientName}
+                  onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
+                  required
+                  placeholder="Enter client name"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Phone</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  required
+                  placeholder="Enter phone number"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Date</label>
+                <input
+                  type="date"
+                  className="input"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Time</label>
+                <input
+                  type="time"
+                  className="input"
+                  value={formData.time}
+                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Service</label>
+                <select
+                  className="input"
+                  value={formData.service}
+                  onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                  required
+                >
+                  <option value="">Select service</option>
+                  {services.map(service => (
+                    <option key={service} value={service}>{service}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Staff</label>
+                <select
+                  className="input"
+                  value={formData.staff}
+                  onChange={(e) => setFormData({ ...formData, staff: e.target.value })}
+                  required
+                >
+                  <option value="">Select staff</option>
+                  {staffMembers.map(staff => (
+                    <option key={staff} value={staff}>{staff}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Status</label>
+                <select
+                  className="input"
+                  value={formData.status}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  required
+                >
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="updated">Updated</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+            <div className="form-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                {editingId ? 'Update' : 'Create'} Appointment
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <div className="appointments-content">
         <div className="card">
@@ -152,10 +400,18 @@ function EnterpriseAppointments() {
                     </td>
                     <td>
                       <div className="action-buttons">
-                        <button className="btn-ghost btn-sm" title="Edit">
+                        <button 
+                          className="btn-ghost btn-sm" 
+                          title="Edit"
+                          onClick={() => handleEdit(appointment)}
+                        >
                           <EditIcon size={16} />
                         </button>
-                        <button className="btn-ghost btn-sm" title="Delete">
+                        <button 
+                          className="btn-ghost btn-sm" 
+                          title="Delete"
+                          onClick={() => handleDelete(appointment.id)}
+                        >
                           <TrashIcon size={16} />
                         </button>
                       </div>

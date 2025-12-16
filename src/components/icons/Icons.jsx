@@ -218,6 +218,14 @@ export const CheckIcon = ({ className = '', size = 20 }) => (
   </Icon>
 )
 
+// Arrow Left Icon
+export const ArrowLeftIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <line x1="19" y1="12" x2="5" y2="12"></line>
+    <polyline points="12 19 5 12 12 5"></polyline>
+  </Icon>
+)
+
 // Arrow Right Icon
 export const ArrowRightIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
@@ -231,6 +239,28 @@ export const MailIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
     <polyline points="22,6 12,13 2,6"></polyline>
+  </Icon>
+)
+
+// Sun/Light Mode Icon
+export const SunIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <circle cx="12" cy="12" r="5"></circle>
+    <line x1="12" y1="1" x2="12" y2="3"></line>
+    <line x1="12" y1="21" x2="12" y2="23"></line>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+    <line x1="1" y1="12" x2="3" y2="12"></line>
+    <line x1="21" y1="12" x2="23" y2="12"></line>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+  </Icon>
+)
+
+// Moon/Dark Mode Icon
+export const MoonIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
   </Icon>
 )
 

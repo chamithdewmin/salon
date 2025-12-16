@@ -403,6 +403,17 @@
 
 .performance-chart-container {
   position: relative;
+}
+
+[data-theme="dark"] .performance-chart-container .recharts-wrapper {
+  background: transparent;
+}
+
+[data-theme="dark"] .performance-chart-container .recharts-cartesian-grid line {
+  stroke: var(--color-border);
+  opacity: 0.3;
+}
+  position: relative;
   height: 220px;
   margin: 24px 0;
 }
@@ -642,6 +653,15 @@
   margin-top: 20px;
 }
 
+[data-theme="dark"] .revenue-chart .recharts-wrapper {
+  background: transparent;
+}
+
+[data-theme="dark"] .revenue-chart .recharts-cartesian-grid line {
+  stroke: var(--color-border);
+  opacity: 0.3;
+}
+
 /* Sales Report Card */
 .sales-report-card {
   background: #ffffff;
@@ -658,6 +678,15 @@
 
 .sales-chart {
   margin-top: 20px;
+}
+
+[data-theme="dark"] .sales-chart .recharts-wrapper {
+  background: transparent;
+}
+
+[data-theme="dark"] .sales-chart .recharts-cartesian-grid line {
+  stroke: var(--color-border);
+  opacity: 0.3;
 }
 
 /* Upgrade Card */
