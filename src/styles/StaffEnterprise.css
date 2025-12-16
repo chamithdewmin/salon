@@ -61,9 +61,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 0;
+  padding: var(--spacing-md) 0;
   border-bottom: 1px solid var(--color-border);
   min-height: 48px;
+  gap: var(--spacing-md);
 }
 
 .staff-detail-row:first-child {
@@ -99,6 +100,25 @@
   border-top: 1px solid var(--color-border);
   background-color: transparent;
   margin-top: auto;
+}
+
+.staff-card-footer button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.staff-card-footer button svg {
+  color: inherit;
+  transition: color var(--transition-base);
+}
+
+[data-theme="dark"] .staff-card-footer button svg {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .staff-card-footer button:hover svg {
+  color: var(--color-text-primary);
 }
 
 .staff-card-footer .btn-secondary {

@@ -132,7 +132,7 @@
 .details-section {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: 0;
   margin-bottom: var(--spacing-xl);
 }
 
@@ -142,6 +142,12 @@
   align-items: center;
   padding: var(--spacing-md) 0;
   border-bottom: 1px solid var(--color-border);
+  min-height: 44px;
+  gap: var(--spacing-md);
+}
+
+.detail-item:last-child {
+  border-bottom: none;
 }
 
 .detail-label {
@@ -162,8 +168,10 @@
 
 .details-actions {
   display: flex;
+  align-items: center;
   gap: var(--spacing-md);
   padding-top: var(--spacing-lg);
+  margin-top: var(--spacing-lg);
   border-top: 1px solid var(--color-border);
 }
 

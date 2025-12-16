@@ -18,6 +18,7 @@ import '../styles/DesignSystem.css'
 import '../styles/Layout.css'
 import '../styles/Dashboard.css'
 import '../styles/ChartTheme.css'
+import '../styles/IconStyles.css'
 
 function AdminDashboard() {
   const navigate = useNavigate()

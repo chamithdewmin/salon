@@ -1,0 +1,150 @@
+/* Global Icon Styles - Professional Outline Icons */
+
+/* Ensure all SVG icons use consistent styling */
+svg {
+  color: inherit;
+  flex-shrink: 0;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+}
+
+/* Icon color inheritance for dark mode - ensure visibility */
+[data-theme="dark"] svg {
+  color: inherit;
+}
+
+/* Force white/light icons in dark mode for better visibility */
+[data-theme="dark"] .nav-item-icon,
+[data-theme="dark"] .header-icon-btn svg,
+[data-theme="dark"] .btn-ghost svg,
+[data-theme="dark"] .action-buttons svg,
+[data-theme="dark"] button svg:not(.nav-item.active svg) {
+  color: var(--color-text-secondary) !important;
+}
+
+[data-theme="dark"] .nav-item:hover .nav-item-icon,
+[data-theme="dark"] .header-icon-btn:hover svg,
+[data-theme="dark"] .btn-ghost:hover svg,
+[data-theme="dark"] .action-buttons button:hover svg,
+[data-theme="dark"] button:hover svg {
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .nav-item.active .nav-item-icon {
+  color: var(--color-white) !important;
+}
+
+/* Button icons - ensure proper spacing and visibility */
+button svg,
+.btn svg,
+.btn-primary svg,
+.btn-secondary svg,
+.btn-ghost svg {
+  color: inherit;
+  transition: color var(--transition-base);
+  flex-shrink: 0;
+}
+
+/* Action button icons */
+.action-buttons button svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-base);
+}
+
+.action-buttons button:hover svg {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .action-buttons button svg {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .action-buttons button:hover svg {
+  color: var(--color-text-primary);
+}
+
+/* Table action icons */
+.table .action-buttons svg {
+  color: var(--color-text-secondary);
+}
+
+.table .action-buttons button:hover svg {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .table .action-buttons svg {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .table .action-buttons button:hover svg {
+  color: var(--color-text-primary);
+}
+
+/* Card header icons */
+.card-header button svg {
+  color: var(--color-text-secondary);
+  transition: color var(--transition-base);
+}
+
+.card-header button:hover svg {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .card-header button svg {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .card-header button:hover svg {
+  color: var(--color-text-primary);
+}
+
+/* Form icon spacing */
+.form-group svg,
+.label-icon {
+  margin-right: var(--spacing-xs);
+  flex-shrink: 0;
+}
+
+/* Icon button spacing */
+.btn svg + span,
+button svg + span {
+  margin-left: var(--spacing-xs);
+}
+
+span + svg,
+svg + span {
+  margin-left: var(--spacing-xs);
+}
+
+/* Ensure icons in buttons have proper alignment */
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+}
+
+/* Professional icon sizing consistency */
+.icon-sm {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-md {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-lg {
+  width: 24px;
+  height: 24px;
+}
+
+.icon-xl {
+  width: 32px;
+  height: 32px;
+}

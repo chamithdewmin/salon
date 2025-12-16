@@ -11,6 +11,10 @@ const Icon = ({ children, className = '', size = 20, ...props }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth={2}
+    style={{ 
+      color: 'inherit',
+      flexShrink: 0
+    }}
     {...props}
   >
     {children}
