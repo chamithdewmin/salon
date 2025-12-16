@@ -104,3 +104,17 @@ export const generateUpdateMessage = (clientName, date, time, service) => {
   const formattedTime = formatTimeForSMS(time)
   return `Dear ${clientName}, your appointment has been updated to ${formattedDate} at ${formattedTime} for ${service}. - Salon Magical`
 }
+
+/**
+ * Generate appointment reminder message (2 hours before)
+ * @param {string} clientName - Client name
+ * @param {string} date - Appointment date (YYYY-MM-DD)
+ * @param {string} time - Appointment time (HH:MM)
+ * @param {string} service - Service name
+ * @returns {string} - Formatted message
+ */
+export const generateReminderMessage = (clientName, date, time, service) => {
+  const formattedDate = formatDateForSMS(date)
+  const formattedTime = formatTimeForSMS(time)
+  return `Dear ${clientName}, your appointment is today at ${formattedTime} for ${service}. If you are not coming, your appointment will be cancelled. Please confirm your attendance. - Salon Magical`
+}

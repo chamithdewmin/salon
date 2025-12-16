@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
+import { initializeReminderChecker } from './services/appointmentReminderService'
 import Login from './pages/EnterpriseLogin'
 import AdminDashboard from './pages/AdminDashboard'
 import StaffDashboard from './pages/StaffDashboard'
@@ -37,13 +38,18 @@ function AppRoutes() {
 }
 
 function App() {
+  useEffect(() => {
+    // Initialize reminder checker when app starts
+    initializeReminderChecker()
+  }, [])
+
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <Router>
-          <AppRoutes />
-        </Router>
-      </AuthProvider>
+    <AuthProvider>
+      <Router>
+        <AppRoutes />
+      </Router>
+    </AuthProvider>
     </ThemeProvider>
   )
 }

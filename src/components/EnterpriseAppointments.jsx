@@ -6,6 +6,7 @@ import {
   generateCancellationMessage,
   generateUpdateMessage
 } from '../services/smsService'
+import { scheduleReminder, removeReminder, initializeReminderChecker } from '../services/appointmentReminderService'
 import '../styles/AppointmentsEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -28,6 +29,8 @@ function EnterpriseAppointments() {
 
   useEffect(() => {
     loadAppointments()
+    // Initialize reminder checker on component mount
+    initializeReminderChecker()
   }, [])
 
   const loadAppointments = () => {
@@ -84,10 +87,54 @@ function EnterpriseAppointments() {
     const oldAppointment = isEditing ? appointments.find(a => a.id === editingId) : null
     const statusChanged = isEditing && oldAppointment && oldAppointment.status !== formData.status
     
+    let appointmentId
     if (isEditing) {
+      appointmentId = editingId
       setAppointments(appointments.map(a => a.id === editingId ? { ...a, ...formData } : a))
     } else {
-      setAppointments([...appointments, { id: Date.now(), ...formData }])
+      appointmentId = Date.now()
+      setAppointments([...appointments, { id: appointmentId, ...formData }])
+    }
+    
+    // Schedule reminder for confirmed appointments (2 hours before)
+    if (formData.status === 'confirmed' && formData.phone && formData.date && formData.time) {
+      const appointmentDateTime = new Date(`${formData.date}T${formData.time}`)
+      const reminderDateTime = new Date(appointmentDateTime.getTime() - 2 * 60 * 60 * 1000) // 2 hours before
+      
+      // Only schedule if reminder time is in the future and appointment is today or future
+      if (reminderDateTime > new Date() && appointmentDateTime >= new Date()) {
+        scheduleReminder({
+          id: appointmentId,
+          clientName: formData.clientName,
+          phone: formData.phone,
+          date: formData.date,
+          time: formData.time,
+          service: formData.service,
+        })
+      }
+    } else if (isEditing && oldAppointment) {
+      // If status changed from confirmed to something else, remove reminder
+      if (oldAppointment.status === 'confirmed' && formData.status !== 'confirmed') {
+        removeReminder(appointmentId)
+      }
+      // If date or time changed, reschedule reminder if status is still confirmed
+      else if (formData.status === 'confirmed' && 
+               (oldAppointment.date !== formData.date || oldAppointment.time !== formData.time)) {
+        // Remove old reminder and schedule new one
+        removeReminder(appointmentId)
+        const appointmentDateTime = new Date(`${formData.date}T${formData.time}`)
+        const reminderDateTime = new Date(appointmentDateTime.getTime() - 2 * 60 * 60 * 1000)
+        if (reminderDateTime > new Date() && appointmentDateTime >= new Date()) {
+          scheduleReminder({
+            id: appointmentId,
+            clientName: formData.clientName,
+            phone: formData.phone,
+            date: formData.date,
+            time: formData.time,
+            service: formData.service,
+          })
+        }
+      }
     }
     
     // Send SMS based on status
@@ -162,6 +209,8 @@ function EnterpriseAppointments() {
   const handleDelete = (id) => {
     if (confirm('Are you sure you want to delete this appointment?')) {
       setAppointments(appointments.filter(a => a.id !== id))
+      // Remove scheduled reminder if exists
+      removeReminder(id)
     }
   }
 

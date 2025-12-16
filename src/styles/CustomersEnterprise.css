@@ -167,10 +167,210 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* Customer History Popup */
+.history-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-lg);
+  backdrop-filter: blur(4px);
+}
+
+.history-popup {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  transition: all var(--transition-base);
+}
+
+.history-popup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.history-popup-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-xs) 0;
+}
+
+.history-popup-subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.history-popup-body {
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+  flex: 1;
+}
+
+.history-table-container {
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history-table thead {
+  background: var(--color-bg-tertiary);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.history-table th {
+  padding: var(--spacing-md);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.history-table td {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  font-size: 14px;
+}
+
+.history-table tbody tr {
+  transition: background-color var(--transition-base);
+}
+
+.history-table tbody tr:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.history-table tfoot {
+  background: var(--color-bg-secondary);
+  border-top: 2px solid var(--color-border);
+}
+
+.history-table tfoot td {
+  padding: var(--spacing-md);
+  font-weight: 600;
+}
+
+.service-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.amount-cell {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.status-completed {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.status-pending {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.status-cancelled {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.total-label {
+  text-align: right;
+  color: var(--color-text-primary);
+}
+
+.total-amount {
+  text-align: right;
+  color: var(--color-primary);
+  font-size: 16px;
+}
+
+.empty-history {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-secondary);
+}
+
+/* Dark Mode Styles for History Popup */
+[data-theme="dark"] .history-popup {
+  background: var(--color-card-bg);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .history-popup-header {
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .history-table thead {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .history-table tbody tr:hover {
+  background: var(--color-bg-secondary);
+}
+
+[data-theme="dark"] .history-table tfoot {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border);
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .customers-layout {
     grid-template-columns: 1fr;
+  }
+
+  .history-popup {
+    max-width: 100%;
+    margin: var(--spacing-md);
+    max-height: 95vh;
+  }
+
+  .history-table {
+    font-size: 12px;
+  }
+
+  .history-table th,
+  .history-table td {
+    padding: var(--spacing-sm);
   }
 }
 

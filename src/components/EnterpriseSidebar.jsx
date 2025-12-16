@@ -12,7 +12,8 @@ import {
   ChartIcon,
   SettingsIcon,
   HelpIcon,
-  LogoutIcon
+  LogoutIcon,
+  SmsIcon
 } from './icons/Icons'
 import '../styles/Layout.css'
 
@@ -30,6 +31,7 @@ function EnterpriseSidebar() {
     { id: 'customers', label: 'Customers', icon: UsersIcon, path: '/admin/customers' },
     { id: 'staff', label: 'Staff', icon: UserIcon, path: '/admin/add-staff' },
     { id: 'services', label: 'Services', icon: ScissorsIcon, path: '/admin/services' },
+    { id: 'sms', label: 'SMS Send', icon: SmsIcon, path: '/admin/sms' },
     { id: 'reports', label: 'Reports', icon: ChartIcon, path: '/admin/reports' },
     { id: 'salary', label: 'Salary Calculator', icon: PaymentIcon, path: '/admin/salary' },
   ]
@@ -96,22 +98,22 @@ function EnterpriseSidebar() {
         </div>
 
         {isAdmin && (
-          <div className="nav-section">
-            <div className="nav-section-title">General</div>
-            {generalItems.map((item) => {
-              const IconComponent = item.icon
-              return (
-                <div
-                  key={item.id}
-                  className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
-                  onClick={() => handleNavigation(item.path)}
-                >
-                  <IconComponent className="nav-item-icon" size={20} />
-                  <span>{item.label}</span>
-                </div>
-              )
-            })}
-          </div>
+        <div className="nav-section">
+          <div className="nav-section-title">General</div>
+          {generalItems.map((item) => {
+            const IconComponent = item.icon
+            return (
+              <div
+                key={item.id}
+                className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
+                onClick={() => handleNavigation(item.path)}
+              >
+                <IconComponent className="nav-item-icon" size={20} />
+                <span>{item.label}</span>
+              </div>
+            )
+          })}
+        </div>
         )}
       </nav>
 

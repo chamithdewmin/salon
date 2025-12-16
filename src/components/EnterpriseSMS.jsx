@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react'
+import { sendSms } from '../services/smsService'
+import { EditIcon, XIcon } from './icons/Icons'
 import '../styles/SMSEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseSMS() {
   const [customers, setCustomers] = useState([])
-  const [selectedCustomer, setSelectedCustomer] = useState('')
-  const [phone, setPhone] = useState('')
+  const [selectedCustomerIds, setSelectedCustomerIds] = useState([])
+  const [selectAll, setSelectAll] = useState(false)
+  const [manualNumbers, setManualNumbers] = useState([''])
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [editingTemplateIndex, setEditingTemplateIndex] = useState(null)
 
   useEffect(() => {
     loadCustomers()
@@ -18,91 +23,276 @@ function EnterpriseSMS() {
       { id: 1, name: 'John Doe', phone: '0771234567' },
       { id: 2, name: 'Jane Smith', phone: '0772345678' },
       { id: 3, name: 'Bob Johnson', phone: '0773456789' },
+      { id: 4, name: 'Alice Brown', phone: '0774567890' },
+      { id: 5, name: 'Charlie Wilson', phone: '0775678901' },
     ])
   }
 
-  useEffect(() => {
-    if (selectedCustomer) {
-      const customer = customers.find(c => c.id === Number(selectedCustomer))
-      if (customer) {
-        setPhone(customer.phone)
-      }
+  const filteredCustomers = customers.filter(customer =>
+    customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    customer.phone.includes(searchTerm)
+  )
+
+  const handleSelectAll = (checked) => {
+    setSelectAll(checked)
+    if (checked) {
+      setSelectedCustomerIds(filteredCustomers.map(c => c.id))
+    } else {
+      setSelectedCustomerIds([])
     }
-  }, [selectedCustomer, customers])
+  }
+
+  const handleCustomerToggle = (customerId) => {
+    setSelectedCustomerIds(prev => {
+      if (prev.includes(customerId)) {
+        const updated = prev.filter(id => id !== customerId)
+        setSelectAll(false)
+        return updated
+      } else {
+        const updated = [...prev, customerId]
+        // Check if all filtered customers are selected
+        if (updated.length === filteredCustomers.length) {
+          setSelectAll(true)
+        }
+        return updated
+      }
+    })
+  }
+
+  const handleAddManualNumber = () => {
+    setManualNumbers([...manualNumbers, ''])
+  }
+
+  const handleManualNumberChange = (index, value) => {
+    const updated = [...manualNumbers]
+    updated[index] = value
+    setManualNumbers(updated)
+  }
+
+  const handleRemoveManualNumber = (index) => {
+    if (manualNumbers.length > 1) {
+      setManualNumbers(manualNumbers.filter((_, i) => i !== index))
+    } else {
+      setManualNumbers([''])
+    }
+  }
+
+  const getSelectedRecipients = () => {
+    const selectedCustomers = customers.filter(c => selectedCustomerIds.includes(c.id))
+    const customerPhones = selectedCustomers.map(c => c.phone)
+    const validManualNumbers = manualNumbers.filter(num => num.trim() !== '')
+    return [...customerPhones, ...validManualNumbers]
+  }
 
   const handleSend = async (e) => {
     e.preventDefault()
-    if (!phone || !message) {
-      alert('Please enter phone number and message.')
+    
+    const recipients = getSelectedRecipients()
+    
+    if (recipients.length === 0) {
+      alert('Please select at least one customer or enter a phone number.')
+      return
+    }
+
+    if (!message.trim()) {
+      alert('Please enter a message.')
       return
     }
 
     setSending(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    alert('SMS sent successfully!')
-    setPhone('')
-    setMessage('')
-    setSelectedCustomer('')
-    setSending(false)
+    
+    try {
+      let successCount = 0
+      let failCount = 0
+
+      for (const phone of recipients) {
+        const success = await sendSms(phone, message)
+        if (success) {
+          successCount++
+        } else {
+          failCount++
+        }
+        // Small delay between messages to avoid rate limiting
+        await new Promise(resolve => setTimeout(resolve, 500))
+      }
+
+      if (failCount === 0) {
+        alert(`SMS sent successfully to ${successCount} recipient(s)!`)
+      } else {
+        alert(`SMS sent to ${successCount} recipient(s), ${failCount} failed.`)
+      }
+
+      // Reset form
+      setSelectedCustomerIds([])
+      setSelectAll(false)
+      setManualNumbers([''])
+      setMessage('')
+    } catch (error) {
+      console.error('Error sending SMS:', error)
+      alert('Error sending SMS. Please try again.')
+    } finally {
+      setSending(false)
+    }
   }
 
-  const messageTemplates = [
-    { label: 'Appointment Reminder', text: 'Dear Customer, your appointment is scheduled for {date} at {time}. Please be on time. - Salon Magical' },
-    { label: 'Appointment Confirmation', text: 'Dear Customer, your appointment has been confirmed for {date} at {time}. - Salon Magical' },
-    { label: 'Thank You', text: 'Thank you for visiting Salon Magical. We hope to see you again soon!' },
+  const loadEmergencyTemplates = () => {
+    try {
+      const saved = localStorage.getItem('emergency_templates')
+      if (saved) {
+        return JSON.parse(saved)
+      }
+    } catch (error) {
+      console.error('Error loading templates:', error)
+    }
+    // Default templates
+    return [
+    // Emergency Close Section
+    { 
+      id: 1,
+      category: 'Emergency Close',
+      label: 'Salon Closed Today', 
+      text: 'Dear Valued Customer, we are closed today due to an emergency. We apologize for any inconvenience. We will resume operations tomorrow. - Salon Magical' 
+    },
+    { 
+      id: 2,
+      category: 'Emergency Close',
+      label: 'Salon Closed Tomorrow', 
+      text: 'Dear Valued Customer, we will be closed tomorrow. We apologize for any inconvenience. - Salon Magical' 
+    },
+    { 
+      id: 3,
+      category: 'Emergency Close',
+      label: 'Temporary Closure', 
+      text: 'Dear Customer, we are temporarily closed. We will update you when we resume operations. Thank you for your understanding. - Salon Magical' 
+    },
+    // Emergency Reason Section
+    { 
+      id: 4,
+      category: 'Emergency Reason',
+      label: 'Staff Emergency', 
+      text: 'Dear Customer, we are closed today due to a staff emergency. We apologize for any inconvenience. Please contact us to reschedule your appointment. - Salon Magical' 
+    },
+    { 
+      id: 5,
+      category: 'Emergency Reason',
+      label: 'Power Outage', 
+      text: 'Dear Customer, we are temporarily closed due to a power outage in our area. We will resume operations as soon as power is restored. - Salon Magical' 
+    },
+    { 
+      id: 6,
+      category: 'Emergency Reason',
+      label: 'Maintenance Work', 
+      text: 'Dear Customer, we are closed today for essential maintenance work. We will reopen tomorrow. Thank you for your understanding. - Salon Magical' 
+    },
+    { 
+      id: 7,
+      category: 'Emergency Reason',
+      label: 'Weather Emergency', 
+      text: 'Dear Customer, due to severe weather conditions, we are closed today for safety reasons. We will resume operations when conditions improve. - Salon Magical' 
+    },
+    // Useful Salon Messages
+    { 
+      id: 8,
+      category: 'Useful Messages',
+      label: 'New Service Available', 
+      text: 'Dear Customer, we are excited to announce a new service available at Salon Magical! Visit us to experience our latest offering. - Salon Magical' 
+    },
+    { 
+      id: 9,
+      category: 'Useful Messages',
+      label: 'Special Discount Offer', 
+      text: 'Dear Valued Customer, enjoy 20% off on all services this week! Book your appointment now. Limited time offer. - Salon Magical' 
+    },
+    { 
+      id: 10,
+      category: 'Useful Messages',
+      label: 'Loyalty Points Reminder', 
+      text: 'Dear Customer, you have accumulated loyalty points! Redeem them on your next visit for discounts. - Salon Magical' 
+    },
+    { 
+      id: 11,
+      category: 'Useful Messages',
+      label: 'Holiday Greeting', 
+      text: 'Dear Customer, wishing you a wonderful holiday season! Book your appointment for a fresh new look. - Salon Magical' 
+    },
+    { 
+      id: 12,
+      category: 'Useful Messages',
+      label: 'Birthday Special', 
+      text: 'Dear Customer, happy birthday! Enjoy a special discount on your birthday month. Visit us to celebrate! - Salon Magical' 
+    },
+    { 
+      id: 13,
+      category: 'Useful Messages',
+      label: 'Weekend Special', 
+      text: 'Dear Customer, book your weekend appointment and get 15% off! Limited slots available. - Salon Magical' 
+    },
+    { 
+      id: 14,
+      category: 'Useful Messages',
+      label: 'Referral Bonus', 
+      text: 'Dear Customer, refer a friend and both of you get 10% off on your next visit! - Salon Magical' 
+    },
+    { 
+      id: 15,
+      category: 'Useful Messages',
+      label: 'Thank You Message', 
+      text: 'Dear Customer, thank you for choosing Salon Magical! We hope to see you again soon. - Salon Magical' 
+    },
   ]
+  }
 
-  const useTemplate = (template) => {
+  const [emergencyTemplates, setEmergencyTemplates] = useState(loadEmergencyTemplates())
+
+  const [editingEmergencyText, setEditingEmergencyText] = useState('')
+
+  const handleEditEmergencyTemplate = (template, index) => {
+    setEditingTemplateIndex(index)
+    setEditingEmergencyText(template.text)
+  }
+
+  const handleSaveEmergencyTemplate = (index) => {
+    const updated = [...emergencyTemplates]
+    updated[index] = { ...updated[index], text: editingEmergencyText }
+    setEmergencyTemplates(updated)
+    setEditingTemplateIndex(null)
+    setEditingEmergencyText('')
+    // Save to localStorage for persistence
+    localStorage.setItem('emergency_templates', JSON.stringify(updated))
+  }
+
+  const handleCancelEdit = () => {
+    setEditingTemplateIndex(null)
+    setEditingEmergencyText('')
+  }
+
+  const useEmergencyTemplate = (template) => {
     setMessage(template.text)
   }
+
+
+  const selectedRecipients = getSelectedRecipients()
 
   return (
     <div className="sms-enterprise">
       <div className="page-header-actions">
         <div>
           <h2 className="page-title">SMS Sender</h2>
-          <p className="page-subtitle">Send SMS notifications to customers</p>
+          <p className="page-subtitle">Send SMS notifications and emergency messages to customers</p>
         </div>
       </div>
 
-      <div className="sms-layout">
+      <div className="sms-layout-large">
         <div className="card">
           <div className="card-header">
             <h3 className="card-title">Compose Message</h3>
           </div>
           <form onSubmit={handleSend} className="card-body">
             <div className="form-group">
-              <label className="form-label">Select Customer (Optional)</label>
-              <select
-                className="input"
-                value={selectedCustomer}
-                onChange={(e) => setSelectedCustomer(e.target.value)}
-              >
-                <option value="">Select customer</option>
-                {customers.map(c => (
-                  <option key={c.id} value={c.id}>{c.name} - {c.phone}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Phone Number</label>
-              <input
-                type="text"
-                className="input"
-                placeholder="Enter phone number"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="form-group">
               <label className="form-label">Message</label>
               <textarea
                 className="input"
-                rows="8"
+                rows="10"
                 placeholder="Enter your message..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -113,9 +303,22 @@ function EnterpriseSMS() {
               </div>
             </div>
 
+            {selectedRecipients.length > 0 && (
+              <div className="selected-recipients">
+                <div className="recipients-header">
+                  <strong>Recipients ({selectedRecipients.length}):</strong>
+                </div>
+                <div className="recipients-list">
+                  {selectedRecipients.map((phone, index) => (
+                    <span key={index} className="recipient-badge">{phone}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary" disabled={sending}>
-                {sending ? 'Sending...' : 'Send SMS'}
+              <button type="submit" className="btn btn-primary" disabled={sending || selectedRecipients.length === 0}>
+                {sending ? `Sending to ${selectedRecipients.length}...` : `Send SMS to ${selectedRecipients.length || 0}`}
               </button>
             </div>
           </form>
@@ -123,27 +326,162 @@ function EnterpriseSMS() {
 
         <div className="card">
           <div className="card-header">
-            <h3 className="card-title">Message Templates</h3>
+            <h3 className="card-title">Select Recipients</h3>
+            <span className="card-subtitle">{selectedRecipients.length} selected</span>
           </div>
           <div className="card-body">
-            <div className="templates-list">
-              {messageTemplates.map((template, index) => (
-                <div key={index} className="template-item">
-                  <div className="template-header">
-                    <h4 className="template-label">{template.label}</h4>
+            <div className="form-group">
+              <input
+                type="text"
+                className="input"
+                placeholder="Search customers..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            <div className="customers-selection">
+              <div className="select-all-row">
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={selectAll}
+                    onChange={(e) => handleSelectAll(e.target.checked)}
+                  />
+                  <span>Select All ({filteredCustomers.length})</span>
+                </label>
+              </div>
+
+              <div className="customers-list">
+                {filteredCustomers.map(customer => (
+                  <label key={customer.id} className="customer-checkbox-item">
+                    <input
+                      type="checkbox"
+                      checked={selectedCustomerIds.includes(customer.id)}
+                      onChange={() => handleCustomerToggle(customer.id)}
+                    />
+                    <div className="customer-info">
+                      <span className="customer-name">{customer.name}</span>
+                      <span className="customer-phone">{customer.phone}</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="manual-numbers-section">
+              <div className="section-header">
+                <h4>Or Add Phone Numbers Manually</h4>
+                <button
+                  type="button"
+                  className="btn-ghost btn-sm"
+                  onClick={handleAddManualNumber}
+                >
+                  + Add Number
+                </button>
+              </div>
+              {manualNumbers.map((number, index) => (
+                <div key={index} className="manual-number-row">
+                  <input
+                    type="text"
+                    className="input"
+                    placeholder="Enter phone number"
+                    value={number}
+                    onChange={(e) => handleManualNumberChange(index, e.target.value)}
+                  />
+                  {manualNumbers.length > 1 && (
                     <button
+                      type="button"
                       className="btn-ghost btn-sm"
-                      onClick={() => useTemplate(template)}
+                      onClick={() => handleRemoveManualNumber(index)}
                     >
-                      Use
+                      Remove
                     </button>
-                  </div>
-                  <p className="template-text">{template.text}</p>
+                  )}
                 </div>
               ))}
             </div>
           </div>
         </div>
+
+        <div className="card emergency-templates-card">
+          <div className="card-header">
+            <h3 className="card-title">Emergency Messages</h3>
+          </div>
+          <div className="card-body">
+            {['Emergency Close', 'Emergency Reason', 'Useful Messages'].map((category) => {
+              const categoryTemplates = emergencyTemplates.filter(t => t.category === category)
+              return (
+                <div key={category} className="template-category-section">
+                  <h4 className="template-category-title">{category}</h4>
+                  <div className="emergency-templates-list">
+                    {categoryTemplates.map((template, templateIndex) => {
+                      const globalIndex = emergencyTemplates.findIndex(t => t.id === template.id)
+                      return (
+                        <div key={template.id} className="emergency-template-item">
+                          <div className="emergency-template-header">
+                            <h4 className="emergency-template-label">{template.label}</h4>
+                            <div className="emergency-template-actions">
+                              {editingTemplateIndex === globalIndex ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn-ghost btn-sm"
+                                    onClick={() => handleSaveEmergencyTemplate(globalIndex)}
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-ghost btn-sm"
+                                    onClick={handleCancelEdit}
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn-ghost btn-sm"
+                                    onClick={() => useEmergencyTemplate(template)}
+                                    title="Use this template"
+                                  >
+                                    Use
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-ghost btn-sm"
+                                    onClick={() => handleEditEmergencyTemplate(template, globalIndex)}
+                                    title="Edit this template"
+                                  >
+                                    <EditIcon size={16} />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          {editingTemplateIndex === globalIndex ? (
+                            <textarea
+                              className="input emergency-template-edit"
+                              rows="4"
+                              value={editingEmergencyText}
+                              onChange={(e) => setEditingEmergencyText(e.target.value)}
+                              placeholder="Edit emergency message..."
+                            />
+                          ) : (
+                            <p className="emergency-template-text">{template.text}</p>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
       </div>
     </div>
   )

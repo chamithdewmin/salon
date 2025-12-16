@@ -3,7 +3,15 @@
 .sms-enterprise {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-xl);
+  padding: var(--spacing-lg);
+}
+
+.sms-layout-large {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--spacing-xl);
+  max-width: 1600px;
 }
 
 .sms-layout {
@@ -56,10 +64,273 @@
   transition: color var(--transition-base);
 }
 
+/* Customer Selection Styles */
+.customers-selection {
+  max-height: 500px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  background: var(--color-bg-tertiary);
+  margin-top: var(--spacing-md);
+}
+
+.select-all-row {
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--spacing-md);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.customers-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.customer-checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base);
+}
+
+.customer-checkbox-item:hover {
+  background: var(--color-bg-secondary);
+}
+
+.customer-checkbox-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.customer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.customer-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.customer-phone {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Manual Numbers Section */
+.manual-numbers-section {
+  margin-top: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.section-header h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.manual-number-row {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.manual-number-row .input {
+  flex: 1;
+}
+
+/* Selected Recipients */
+.selected-recipients {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.recipients-header {
+  margin-bottom: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.recipients-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.recipient-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Emergency Templates */
+.emergency-templates-card {
+  grid-column: 1 / -1;
+}
+
+.template-category-section {
+  margin-bottom: var(--spacing-xl);
+}
+
+.template-category-section:last-child {
+  margin-bottom: 0;
+}
+
+.template-category-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 2px solid var(--color-border);
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.emergency-templates-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.emergency-template-item {
+  padding: var(--spacing-lg);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card-bg);
+  transition: all var(--transition-base);
+}
+
+.emergency-template-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.emergency-template-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.emergency-template-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.emergency-template-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.emergency-template-text {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.emergency-template-edit {
+  width: 100%;
+  min-height: 100px;
+  font-size: 14px;
+  resize: vertical;
+}
+
+/* Larger textarea for message composition */
+.card-body textarea.input {
+  min-height: 200px;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* Dark Mode Styles */
+[data-theme="dark"] .customers-selection {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .customer-checkbox-item:hover {
+  background: var(--color-bg-primary);
+}
+
+[data-theme="dark"] .selected-recipients {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .emergency-template-item {
+  background: var(--color-card-bg);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .emergency-template-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-lg);
+}
+
 /* Responsive */
+@media (max-width: 1400px) {
+  .sms-layout-large {
+    grid-template-columns: 1fr;
+  }
+  
+  .emergency-templates-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1024px) {
   .sms-layout {
     grid-template-columns: 1fr;
+  }
+  
+  .sms-enterprise {
+    padding: var(--spacing-md);
   }
 }
 
