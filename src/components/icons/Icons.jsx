@@ -21,17 +21,21 @@ const Icon = ({ children, className = '', size = 20, ...props }) => (
   </svg>
 )
 
-// Dashboard Icon
+// Dashboard Icon (Home/House)
 export const DashboardIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
-    <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
+    <polyline points="9 22 9 12 15 12 15 22"></polyline>
   </Icon>
 )
 
-// POS/Payment Icon
+// POS/Payment Icon (Credit Card)
 export const PaymentIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
-    <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+    <line x1="1" y1="10" x2="23" y2="10"></line>
+    <circle cx="5" cy="15" r="1"></circle>
+    <circle cx="8" cy="15" r="1"></circle>
   </Icon>
 )
 
@@ -238,6 +242,20 @@ export const ArrowRightIcon = ({ className = '', size = 20 }) => (
   </Icon>
 )
 
+// Chevron Left Icon
+export const ChevronLeftIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <polyline points="15 18 9 12 15 6"></polyline>
+  </Icon>
+)
+
+// Chevron Right Icon
+export const ChevronRightIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </Icon>
+)
+
 // Mail/SMS Icon
 export const MailIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
@@ -246,12 +264,12 @@ export const MailIcon = ({ className = '', size = 20 }) => (
   </Icon>
 )
 
-// SMS/Send Message Icon
+// SMS/Send Message Icon (Speech Bubble)
 export const SmsIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
     <line x1="9" y1="10" x2="15" y2="10"></line>
-    <line x1="9" y1="14" x2="13" y2="14"></line>
+    <line x1="9" y1="14" x2="15" y2="14"></line>
   </Icon>
 )
 
@@ -274,6 +292,55 @@ export const SunIcon = ({ className = '', size = 20 }) => (
 export const MoonIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+  </Icon>
+)
+
+// Phone Icon
+export const PhoneIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+  </Icon>
+)
+
+// Filter Icon
+export const FilterIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </Icon>
+)
+
+// Receipt/Transaction Icon
+export const ReceiptIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+    <polyline points="14 2 14 8 20 8"></polyline>
+    <line x1="16" y1="13" x2="8" y2="13"></line>
+    <line x1="16" y1="17" x2="8" y2="17"></line>
+    <polyline points="10 9 9 9 8 9"></polyline>
+  </Icon>
+)
+
+// Bug Icon
+export const BugIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+    <path d="M12 3v6m0 6v6M3 12h6m6 0h6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"></path>
+  </Icon>
+)
+
+// Book Icon
+export const BookIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+  </Icon>
+)
+
+// Tour/Compass Icon
+export const TourIcon = ({ className = '', size = 20 }) => (
+  <Icon className={className} size={size}>
+    <circle cx="12" cy="12" r="10"></circle>
+    <polygon points="12 6 16 14 12 12 8 14 12 6"></polygon>
   </Icon>
 )
 

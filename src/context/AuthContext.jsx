@@ -25,18 +25,31 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = (username, password) => {
-    // Simple authentication (matching Java logic)
-    if (username === 'admin' && password === '123') {
-      setIsAuthenticated(true)
-      setUserRole('admin')
-      localStorage.setItem('auth', JSON.stringify({ role: 'admin' }))
-      return { success: true, role: 'admin' }
-    } else if (username === 'user' && password === '123') {
-      setIsAuthenticated(true)
-      setUserRole('staff')
-      localStorage.setItem('auth', JSON.stringify({ role: 'staff' }))
-      return { success: true, role: 'staff' }
+    // Check users from localStorage first, then fallback to default
+    const savedUsers = localStorage.getItem('users')
+    let users = []
+    
+    if (savedUsers) {
+      users = JSON.parse(savedUsers)
+    } else {
+      // Default users
+      users = [
+        { id: 1, username: 'admin', role: 'admin', password: '123' },
+        { id: 2, username: 'user', role: 'staff', password: '123' },
+      ]
+      localStorage.setItem('users', JSON.stringify(users))
     }
+    
+    // Find user by username and password
+    const user = users.find(u => u.username === username && u.password === password)
+    
+    if (user) {
+      setIsAuthenticated(true)
+      setUserRole(user.role)
+      localStorage.setItem('auth', JSON.stringify({ role: user.role, username: user.username }))
+      return { success: true, role: user.role }
+    }
+    
     return { success: false, message: 'Invalid username or password.' }
   }
 

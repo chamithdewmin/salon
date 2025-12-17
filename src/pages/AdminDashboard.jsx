@@ -9,11 +9,15 @@ import EnterpriseServices from '../components/EnterpriseServices'
 import EnterpriseStaff from '../components/EnterpriseStaff'
 import EnterpriseCustomers from '../components/EnterpriseCustomers'
 import EnterpriseExpenses from '../components/EnterpriseExpenses'
+import EnterpriseTransactions from '../components/EnterpriseTransactions'
 import EnterpriseReports from '../components/EnterpriseReports'
 import EnterpriseStaffSalary from '../components/EnterpriseStaffSalary'
 import EnterpriseSMS from '../components/EnterpriseSMS'
 import Settings from '../components/Settings'
 import SalaryCalculator from '../components/SalaryCalculator'
+import UserManagement from '../components/UserManagement'
+import HelpSupport from '../components/HelpSupport'
+import GuidedTour from '../components/GuidedTour'
 import '../styles/DesignSystem.css'
 import '../styles/Layout.css'
 import '../styles/Dashboard.css'
@@ -46,10 +50,13 @@ function AdminDashboard() {
       customers: 'Customers',
       'staff-salary': 'Staff Salary',
       expenses: 'Expenses',
+      transactions: 'Transactions',
       sms: 'SMS Sender',
       reports: 'Reports & Analytics',
       settings: 'Settings',
       salary: 'Salary Calculator',
+      users: 'User Management',
+      help: 'Help & Support',
     }
     return titles[path] || 'Dashboard'
   }
@@ -67,6 +74,7 @@ function AdminDashboard() {
             <Route path="appointments" element={<EnterpriseAppointments />} />
             <Route path="services" element={<EnterpriseServices />} />
             <Route path="expenses" element={<EnterpriseExpenses />} />
+            <Route path="transactions" element={<EnterpriseTransactions />} />
             <Route path="customers" element={<EnterpriseCustomers />} />
             <Route path="staff-salary" element={<EnterpriseStaffSalary />} />
             <Route path="add-staff" element={<EnterpriseStaff />} />
@@ -74,10 +82,13 @@ function AdminDashboard() {
             <Route path="reports" element={<EnterpriseReports />} />
             <Route path="settings" element={<Settings />} />
             <Route path="salary" element={<SalaryCalculator />} />
+            <Route path="users" element={<UserManagement />} />
+            <Route path="help" element={<HelpSupport />} />
             <Route path="*" element={<EnterpriseDashboard />} />
           </Routes>
         </div>
       </div>
+      <GuidedTour />
     </div>
   )
 }

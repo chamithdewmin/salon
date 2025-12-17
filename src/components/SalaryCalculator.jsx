@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { CalendarIcon } from './icons/Icons'
 import '../styles/SalaryCalculator.css'
@@ -7,26 +7,47 @@ function SalaryCalculator() {
   const { userRole } = useAuth()
   const isAdmin = userRole === 'admin'
   
+  // Initialize end date to today's date
+  const getTodayDate = () => {
+    const today = new Date()
+    return today.toISOString().split('T')[0]
+  }
+  
   const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
+  const [endDate, setEndDate] = useState(getTodayDate())
   const [selectedStaff, setSelectedStaff] = useState('')
   const [salaryData, setSalaryData] = useState(null)
   const [isCalculating, setIsCalculating] = useState(false)
+  
+  // Update end date to current date whenever component mounts or updates
+  useEffect(() => {
+    setEndDate(getTodayDate())
+  }, [])
+
+  // Commission rate: 50% - 50% revenue sharing model
+  const COMMISSION_RATE = 0.5 // 50% to staff, 50% to salon owner
 
   // Mock staff list (in real app, this would come from API)
-  const staffList = [
-    { id: '1', name: 'John Doe', baseSalary: 5000, hourlyRate: 25 },
-    { id: '2', name: 'Jane Smith', baseSalary: 4500, hourlyRate: 22 },
-    { id: '3', name: 'Mike Johnson', baseSalary: 5500, hourlyRate: 28 },
+  // Note: This is commission-based, no fixed base salary
+  const allStaffList = [
+    { id: '1', name: 'John Doe' },
+    { id: '2', name: 'Jane Smith' },
+    { id: '3', name: 'Mike Johnson' },
   ]
+  
+  // Filter out "Owner" for staff users - they should only see regular staff members
+  const staffList = isAdmin 
+    ? allStaffList 
+    : allStaffList.filter(staff => staff.name.toLowerCase() !== 'owner')
 
   // Mock appointment/service data (in real app, this would come from API)
+  // All services use 50% commission rate (50-50 split)
   const mockAppointments = [
-    { id: 1, staffId: '1', date: '2024-01-15', service: 'Haircut', amount: 50, commission: 0.15 },
-    { id: 2, staffId: '1', date: '2024-01-16', service: 'Hair Color', amount: 120, commission: 0.20 },
-    { id: 3, staffId: '1', date: '2024-01-17', service: 'Haircut', amount: 50, commission: 0.15 },
-    { id: 4, staffId: '2', date: '2024-01-15', service: 'Haircut', amount: 50, commission: 0.15 },
-    { id: 5, staffId: '2', date: '2024-01-18', service: 'Styling', amount: 80, commission: 0.18 },
+    { id: 1, staffId: '1', date: '2024-01-15', service: 'Haircut', amount: 4000 },
+    { id: 2, staffId: '1', date: '2024-01-16', service: 'Hair Color', amount: 8000 },
+    { id: 3, staffId: '1', date: '2024-01-17', service: 'Facial', amount: 5000 },
+    { id: 4, staffId: '2', date: '2024-01-15', service: 'Haircut', amount: 4000 },
+    { id: 5, staffId: '2', date: '2024-01-18', service: 'Styling', amount: 6000 },
   ]
 
   const calculateSalary = () => {
@@ -35,7 +56,7 @@ function SalaryCalculator() {
       return
     }
 
-    if (isAdmin && !selectedStaff) {
+    if (!selectedStaff) {
       alert('Please select a staff member')
       return
     }
@@ -44,7 +65,7 @@ function SalaryCalculator() {
 
     // Simulate API call
     setTimeout(() => {
-      const staffId = isAdmin ? selectedStaff : '1' // In real app, get current user's ID
+      const staffId = selectedStaff
       const staff = staffList.find(s => s.id === staffId)
       
       // Filter appointments within date range
@@ -55,25 +76,27 @@ function SalaryCalculator() {
         return apt.staffId === staffId && aptDate >= start && aptDate <= end
       })
 
-      // Calculate earnings
-      const totalEarnings = filteredAppointments.reduce((sum, apt) => {
-        return sum + (apt.amount * apt.commission)
-      }, 0)
-
-      const baseSalary = staff.baseSalary
-      const totalSalary = baseSalary + totalEarnings
+      // Calculate total service value (100% of all services)
+      const totalServicesValue = filteredAppointments.reduce((sum, apt) => sum + apt.amount, 0)
+      
+      // Calculate staff earnings: 50% of total service value
+      const staffEarnings = totalServicesValue * COMMISSION_RATE
+      
+      // Calculate salon owner earnings: 50% of total service value
+      const salonOwnerEarnings = totalServicesValue * COMMISSION_RATE
+      
       const totalAppointments = filteredAppointments.length
-      const totalServices = filteredAppointments.reduce((sum, apt) => sum + apt.amount, 0)
 
       setSalaryData({
         staffName: staff.name,
-        baseSalary,
-        totalEarnings,
-        totalSalary,
+        totalServicesValue,
+        staffEarnings,
+        salonOwnerEarnings,
+        totalIncome: staffEarnings, // Staff's total income
         totalAppointments,
-        totalServices,
         appointments: filteredAppointments,
-        period: { startDate, endDate }
+        period: { startDate, endDate },
+        commissionRate: COMMISSION_RATE
       })
 
       setIsCalculating(false)
@@ -107,19 +130,32 @@ function SalaryCalculator() {
       <div className="salary-header">
         <h1 className="salary-title">Salary Calculator</h1>
         <p className="salary-subtitle">
-          {isAdmin ? 'Calculate staff salary for selected period' : 'View your salary for selected period'}
+          {isAdmin ? 'Calculate staff salary based on 50-50 revenue sharing' : 'View your salary based on 50-50 revenue sharing'}
         </p>
+        <div className="revenue-sharing-info" style={{ 
+          marginTop: '12px', 
+          padding: '12px', 
+          backgroundColor: 'var(--color-bg-tertiary)', 
+          borderRadius: '8px',
+          fontSize: '14px',
+          color: 'var(--color-text-secondary)'
+        }}>
+          <strong>Revenue Sharing Model:</strong> Every service is split 50% to staff member and 50% to salon owner. No fixed base salary.
+        </div>
       </div>
 
       <div className="salary-content">
         <div className="salary-filters card">
           <div className="filter-header">
             <h2 className="card-title">Select Period</h2>
-            <p className="card-subtitle">Choose date range and staff member to calculate salary</p>
+            <p className="card-subtitle">
+              {isAdmin 
+                ? 'Choose date range and staff member to calculate salary' 
+                : 'Select your name and date range to calculate your salary'}
+            </p>
           </div>
           
           <div className="filter-body">
-            {isAdmin && (
               <div className="form-group">
                 <label className="form-label">Staff Member</label>
                 <select
@@ -133,7 +169,6 @@ function SalaryCalculator() {
                   ))}
                 </select>
               </div>
-            )}
 
             <div className="date-range-group">
               <div className="form-group">
@@ -169,7 +204,7 @@ function SalaryCalculator() {
             <button 
               className="btn btn-primary btn-lg" 
               onClick={calculateSalary}
-              disabled={isCalculating || (!startDate || !endDate || (isAdmin && !selectedStaff))}
+              disabled={isCalculating || (!startDate || !endDate || !selectedStaff)}
             >
               {isCalculating ? (
                 <>
@@ -189,11 +224,8 @@ function SalaryCalculator() {
               <div className="card-header">
                 <div>
                   <h2 className="card-title">Salary Summary</h2>
-                  <p className="card-subtitle">Detailed breakdown of salary calculation</p>
+                  <p className="card-subtitle">Total income and appointments for selected period</p>
                 </div>
-                <button className="btn btn-secondary btn-sm" onClick={handleExport}>
-                  Export CSV
-                </button>
               </div>
               
               <div className="card-body">
@@ -210,120 +242,50 @@ function SalaryCalculator() {
                   </div>
                 </div>
 
-                <div className="salary-breakdown">
-                  <div className="breakdown-header">
-                    <h3 className="breakdown-title">Salary Breakdown</h3>
-                  </div>
-                  
-                  <div className="breakdown-items">
-                    <div className="breakdown-item">
-                      <div className="breakdown-content">
-                        <div className="breakdown-label">Base Salary</div>
-                        <div className="breakdown-description">Fixed monthly salary</div>
-                      </div>
-                      <div className="breakdown-value">${salaryData.baseSalary.toFixed(2)}</div>
-                    </div>
-                    
-                    <div className="breakdown-item earnings-item">
-                      <div className="breakdown-content">
-                        <div className="breakdown-label">Commission Earnings</div>
-                        <div className="breakdown-description">From {salaryData.totalAppointments} appointment{salaryData.totalAppointments !== 1 ? 's' : ''}</div>
-                      </div>
-                      <div className="breakdown-value earnings">+ ${salaryData.totalEarnings.toFixed(2)}</div>
-                    </div>
-
-                    <div className="breakdown-divider"></div>
-
-                    <div className="breakdown-item total">
-                      <div className="breakdown-content">
-                        <div className="breakdown-label">Total Salary</div>
-                        <div className="breakdown-description">Base + Commission</div>
-                      </div>
-                      <div className="breakdown-value total">${salaryData.totalSalary.toFixed(2)}</div>
+                <div className="salary-stats">
+                  <div className="stat-card">
+                    <div className="stat-icon">💰</div>
+                    <div className="stat-content">
+                      <div className="stat-label">Total Income (Staff)</div>
+                      <div className="stat-value">Rs. {salaryData.totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginTop: '4px' }}>
+                        50% of Rs. {salaryData.totalServicesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
                 </div>
-
-                <div className="salary-stats">
                   <div className="stat-card">
                     <div className="stat-icon">📅</div>
                     <div className="stat-content">
                       <div className="stat-label">Total Appointments</div>
                       <div className="stat-value">{salaryData.totalAppointments}</div>
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">💰</div>
-                    <div className="stat-content">
-                      <div className="stat-label">Services Value</div>
-                      <div className="stat-value">${salaryData.totalServices.toFixed(2)}</div>
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">📊</div>
-                    <div className="stat-content">
-                      <div className="stat-label">Commission Rate</div>
-                      <div className="stat-value">
-                        {salaryData.totalServices > 0 
-                          ? ((salaryData.totalEarnings / salaryData.totalServices) * 100).toFixed(1)
-                          : '0'}%
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
 
-            {salaryData.appointments.length > 0 && (
-              <div className="appointments-list card">
-                <div className="card-header">
+                {salaryData.totalServicesValue > 0 && isAdmin && (
+                  <div className="revenue-breakdown" style={{
+                    marginTop: '24px',
+                    padding: '16px',
+                    backgroundColor: 'var(--color-bg-tertiary)',
+                    borderRadius: '8px',
+                    border: '1px solid var(--color-border)'
+                  }}>
+                    <h4 style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 600 }}>Revenue Breakdown</h4>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
-                    <h2 className="card-title">Appointment Details</h2>
-                    <p className="card-subtitle">{salaryData.appointments.length} appointment{salaryData.appointments.length !== 1 ? 's' : ''} in selected period</p>
+                        <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginBottom: '4px' }}>Total Service Value</div>
+                        <div style={{ fontSize: '18px', fontWeight: 600 }}>Rs. {salaryData.totalServicesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                   </div>
-                </div>
-                <div className="card-body">
-                  <div className="table-container">
-                    <table className="table">
-                      <thead>
-                        <tr>
-                          <th>Date</th>
-                          <th>Service</th>
-                          <th>Amount</th>
-                          <th>Commission</th>
-                          <th>Earnings</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {salaryData.appointments.map(apt => (
-                          <tr key={apt.id}>
-                            <td className="table-cell-primary">
-                              {new Date(apt.date).toLocaleDateString('en-US', { 
-                                month: 'short', 
-                                day: 'numeric', 
-                                year: 'numeric' 
-                              })}
-                            </td>
-                            <td className="table-cell-primary">{apt.service}</td>
-                            <td>${apt.amount.toFixed(2)}</td>
-                            <td>
-                              <span className="commission-badge">{(apt.commission * 100).toFixed(0)}%</span>
-                            </td>
-                            <td className="earnings-cell">${(apt.amount * apt.commission).toFixed(2)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                      <tfoot>
-                        <tr className="table-footer">
-                          <td colSpan="4" className="footer-label">Total Earnings</td>
-                          <td className="footer-value">${salaryData.totalEarnings.toFixed(2)}</td>
-                        </tr>
-                      </tfoot>
-                    </table>
+                      <div>
+                        <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginBottom: '4px' }}>Salon Owner Share (50%)</div>
+                        <div style={{ fontSize: '18px', fontWeight: 600 }}>Rs. {salaryData.salonOwnerEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                   </div>
                 </div>
               </div>
             )}
+              </div>
+            </div>
+
           </div>
         )}
       </div>

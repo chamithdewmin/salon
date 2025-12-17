@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import '../styles/Login.css'
-import logo from '../../public/images/finzo logo.png'
+import logo from '../assets/salon-logo.png'
 
 function Login() {
   const [username, setUsername] = useState('')

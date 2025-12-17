@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { EyeIcon, EyeOffIcon } from '../components/icons/Icons'
 import '../styles/LoginEnterprise.css'
 import '../styles/GlobalEnterprise.css'
+import logo from '../assets/salon-logo.png'
 
 function EnterpriseLogin() {
   const [username, setUsername] = useState('')
@@ -54,7 +55,7 @@ function EnterpriseLogin() {
       <div className="login-container">
         <div className="login-card">
           <div className="login-header">
-            <div className="login-logo">SALON POS</div>
+            <img src={logo} alt="Salon Logo" className="login-logo" />
             <p className="login-subtitle">Enterprise Management System</p>
           </div>
 

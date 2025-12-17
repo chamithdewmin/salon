@@ -9,6 +9,14 @@
   top: 0;
   padding: 20px;
   overflow-y: auto;
+  /* Hide scrollbar but keep scrolling functionality */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-header {
@@ -19,7 +27,7 @@
 }
 
 .sidebar-logo {
-  width: 213px;
+  width: 260px;
   height: auto;
   margin-bottom: 10px;
 }

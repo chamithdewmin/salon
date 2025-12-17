@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { servicesAPI, staffAPI, customersAPI, salesAPI } from '../services/api'
+import { playSoundIfEnabled } from '../services/soundService'
+import { useNotification } from '../context/NotificationContext'
 import '../styles/Cashier.css'
 
 function Cashier() {
+  const { success, error, info } = useNotification()
   const [customerName, setCustomerName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [selectedService, setSelectedService] = useState('')
@@ -88,7 +91,7 @@ function Cashier() {
 
   const handleAddService = () => {
     if (!customerName || !selectedService || !selectedStaff) {
-      alert('Please fill all fields.')
+      error('Please fill all fields')
       return
     }
 
@@ -96,14 +99,14 @@ function Cashier() {
       p => p.customerName === customerName && p.service === selectedService
     )
     if (existing) {
-      alert('Customer already has this service.')
+      error('This service is already added for this customer')
       return
     }
 
     let amount, description
     if (useCustomAmount) {
       if (!customAmount) {
-        alert('Please enter the custom amount.')
+        error('Please enter the custom amount')
         return
       }
       amount = parseFloat(customAmount)
@@ -114,6 +117,7 @@ function Cashier() {
       description = selectedService
     }
 
+    playSoundIfEnabled('click')
     setPaymentSummary([
       ...paymentSummary,
       {
@@ -130,20 +134,24 @@ function Cashier() {
     setSelectedStaff('')
     setCustomDescription('')
     setCustomAmount('')
+    success(`${selectedService} added to payment`)
   }
 
   const handleRemoveService = (id) => {
+    playSoundIfEnabled('click')
+    const item = paymentSummary.find(p => p.id === id)
     setPaymentSummary(paymentSummary.filter(p => p.id !== id))
+    info(`${item?.service} removed from payment`)
   }
 
   const handleAddPayment = async () => {
     if (paymentSummary.length === 0) {
-      alert('Please add at least one service.')
+      error('Please add at least one service')
       return
     }
 
     if (!phoneNumber || !customerName) {
-      alert('Enter customer name and phone number.')
+      error('Please enter customer name and phone number')
       return
     }
 
@@ -165,10 +173,11 @@ function Cashier() {
       //   date,
       // })
 
-      alert('Payment recorded successfully.')
+      playSoundIfEnabled('create')
+      success(`Payment of Rs. ${total.toLocaleString()} recorded successfully`)
       clearFields()
-    } catch (error) {
-      alert('Error saving payment: ' + error.message)
+    } catch (err) {
+      error(`Error saving payment: ${err.message}`)
     }
   }
 
@@ -187,8 +196,10 @@ function Cashier() {
   }
 
   const handleRefresh = () => {
+    playSoundIfEnabled('click')
     clearFields()
     loadData()
+    info('Form refreshed')
   }
 
   return (

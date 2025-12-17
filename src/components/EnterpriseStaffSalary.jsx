@@ -28,13 +28,26 @@ function EnterpriseStaffSalary() {
     }
 
     const staffMember = staff.find(s => s.id === selectedStaff)
-    // Mock calculation
+    
+    // Mock calculation - 50-50 revenue sharing model
+    // In real app, this would fetch appointments/services for the staff member in the date range
+    const COMMISSION_RATE = 0.5 // 50% to staff, 50% to salon owner
+    
+    // Mock: Total service value from appointments
+    const mockTotalServicesValue = 45000 // This would come from actual appointments/services
+    
+    // Calculate: Staff gets 50%, Salon owner gets 50%
+    const staffEarnings = mockTotalServicesValue * COMMISSION_RATE
+    const salonOwnerEarnings = mockTotalServicesValue * COMMISSION_RATE
+    
     setSalaryData({
       staffName: staffMember.name,
       period: `${startDate} to ${endDate}`,
-      totalIncome: 45000,
-      commission: 50,
-      salary: 22500,
+      totalServicesValue: mockTotalServicesValue,
+      totalIncome: mockTotalServicesValue, // Total service value
+      commission: 50, // 50% commission rate
+      salary: staffEarnings, // Staff's share (50%)
+      salonOwnerEarnings: salonOwnerEarnings, // Salon owner's share (50%)
     })
   }
 
@@ -43,7 +56,7 @@ function EnterpriseStaffSalary() {
       <div className="page-header-actions">
         <div>
           <h2 className="page-title">Staff Salary</h2>
-          <p className="page-subtitle">Calculate staff salaries and commissions</p>
+          <p className="page-subtitle">Calculate staff salaries based on 50-50 revenue sharing model</p>
         </div>
       </div>
 
@@ -110,16 +123,20 @@ function EnterpriseStaffSalary() {
                   <span className="detail-value">{salaryData.period}</span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">Total Income</span>
-                  <span className="detail-value">Rs. {salaryData.totalIncome.toLocaleString()}</span>
+                  <span className="detail-label">Total Service Value</span>
+                  <span className="detail-value">Rs. {salaryData.totalServicesValue.toLocaleString()}</span>
                 </div>
                 <div className="detail-item">
                   <span className="detail-label">Commission Rate</span>
                   <span className="detail-value">{salaryData.commission}%</span>
                 </div>
                 <div className="detail-item detail-item-total">
-                  <span className="detail-label">Salary</span>
+                  <span className="detail-label">Staff Earnings (50%)</span>
                   <span className="detail-value">Rs. {salaryData.salary.toLocaleString()}</span>
+                </div>
+                <div className="detail-item" style={{ borderTop: '1px solid var(--color-border)', paddingTop: '12px', marginTop: '8px' }}>
+                  <span className="detail-label">Salon Owner Share (50%)</span>
+                  <span className="detail-value">Rs. {salaryData.salonOwnerEarnings.toLocaleString()}</span>
                 </div>
               </div>
             </div>

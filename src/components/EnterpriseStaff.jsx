@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { XIcon, PlusIcon } from './icons/Icons'
+import { playSoundIfEnabled } from '../services/soundService'
+import { useNotification } from '../context/NotificationContext'
 import '../styles/StaffEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseStaff() {
+  const { success, error, info } = useNotification()
   const [staff, setStaff] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
@@ -49,10 +52,19 @@ function EnterpriseStaff() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    if (!formData.name || !formData.phone || !formData.role) {
+      error('Please fill in required fields (Name, Phone, Role)')
+      return
+    }
+    
     if (editingId) {
+      playSoundIfEnabled('create')
       setStaff(staff.map(s => s.id === editingId ? { ...s, ...formData } : s))
+      success(`Staff member "${formData.name}" updated successfully`)
     } else {
+      playSoundIfEnabled('create')
       setStaff([...staff, { id: Date.now(), ...formData, commission: 0, totalEarnings: 0 }])
+      success(`Staff member "${formData.name}" added successfully`)
     }
     setFormData({ name: '', phone: '', email: '', role: '', nic: '', address: '' })
     setShowForm(false)
@@ -60,14 +72,19 @@ function EnterpriseStaff() {
   }
 
   const handleEdit = (member) => {
+    playSoundIfEnabled('click')
     setFormData(member)
     setEditingId(member.id)
     setShowForm(true)
+    info(`Editing staff member: ${member.name}`)
   }
 
   const handleDelete = (id) => {
-    if (confirm('Are you sure you want to delete this staff member?')) {
+    const member = staff.find(s => s.id === id)
+    if (window.confirm(`Are you sure you want to delete "${member?.name}"?`)) {
+      playSoundIfEnabled('delete')
       setStaff(staff.filter(s => s.id !== id))
+      success(`Staff member "${member?.name}" deleted successfully`)
     }
   }
 

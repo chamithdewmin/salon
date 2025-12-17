@@ -5,7 +5,6 @@ import '../styles/GlobalEnterprise.css'
 
 function EnterpriseCustomers() {
   const [customers, setCustomers] = useState([])
-  const [searchTerm, setSearchTerm] = useState('')
   const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [showHistoryPopup, setShowHistoryPopup] = useState(false)
   const [customerHistory, setCustomerHistory] = useState([])
@@ -55,11 +54,6 @@ function EnterpriseCustomers() {
     setCustomers(customersWithPoints)
   }
 
-  const filteredCustomers = customers.filter(customer =>
-    customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    customer.phone.includes(searchTerm) ||
-    customer.email.toLowerCase().includes(searchTerm.toLowerCase())
-  )
 
   const loadCustomerHistory = (customerId) => {
     // Mock service history data - in production, this would come from API
@@ -123,26 +117,17 @@ function EnterpriseCustomers() {
           <h2 className="page-title">Customers</h2>
           <p className="page-subtitle">Manage customer profiles and loyalty programs</p>
         </div>
-        <div className="header-search">
-          <input
-            type="text"
-            className="input"
-            placeholder="Search customers..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
       </div>
 
       <div className="customers-layout">
         <div className="customers-list-card card">
           <div className="card-header">
             <h3 className="card-title">All Customers</h3>
-            <span className="card-subtitle">{filteredCustomers.length} customers</span>
+            <span className="card-subtitle">{customers.length} customers</span>
           </div>
           <div className="card-body">
             <div className="customers-list">
-              {filteredCustomers.map(customer => (
+              {customers.map(customer => (
                 <div
                   key={customer.id}
                   className={`customer-item ${selectedCustomer?.id === customer.id ? 'selected' : ''}`}

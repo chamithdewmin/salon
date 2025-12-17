@@ -1,14 +1,18 @@
 import React, { useState } from 'react'
 import { XIcon } from './icons/Icons'
+import { playSoundIfEnabled } from '../services/soundService'
+import { useNotification } from '../context/NotificationContext'
 import '../styles/POSEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterprisePOS() {
+  const { success, error, info } = useNotification()
   const [selectedServices, setSelectedServices] = useState([])
   const [selectedStaff, setSelectedStaff] = useState('')
   const [customer, setCustomer] = useState({ name: '', phone: '' })
   const [discount, setDiscount] = useState(0)
   const [tax, setTax] = useState(0)
+  const [isProcessing, setIsProcessing] = useState(false)
 
   const services = [
     { id: 1, name: 'Haircut', price: 500, category: 'Hair' },
@@ -26,11 +30,18 @@ function EnterprisePOS() {
   ]
 
   const addService = (service) => {
+    playSoundIfEnabled('click')
     setSelectedServices([...selectedServices, { ...service, id: Date.now() }])
+    success(`${service.name} added to cart`)
   }
 
   const removeService = (id) => {
+    playSoundIfEnabled('click')
+    const service = selectedServices.find(s => s.id === id)
     setSelectedServices(selectedServices.filter(s => s.id !== id))
+    if (service) {
+      info(`${service.name} removed from cart`)
+    }
   }
 
   const subtotal = selectedServices.reduce((sum, s) => sum + s.price, 0)
@@ -182,8 +193,37 @@ function EnterprisePOS() {
             </div>
           </div>
 
-          <button className="btn btn-primary btn-lg pos-complete-btn" disabled={selectedServices.length === 0}>
-            Complete Payment
+          <button 
+            className={`btn btn-primary btn-lg pos-complete-btn ${isProcessing ? 'btn-loading' : ''}`}
+            disabled={selectedServices.length === 0 || isProcessing}
+            onClick={async () => {
+              if (selectedServices.length === 0) {
+                error('Please select at least one service')
+                return
+              }
+              
+              if (!selectedStaff) {
+                error('Please select a staff member')
+                return
+              }
+
+              setIsProcessing(true)
+              playSoundIfEnabled('create')
+              
+              // Simulate API call
+              setTimeout(() => {
+                success(`Payment completed! Total: Rs. ${total.toLocaleString()}`)
+                // Reset form
+                setSelectedServices([])
+                setSelectedStaff('')
+                setCustomer({ name: '', phone: '' })
+                setDiscount(0)
+                setTax(0)
+                setIsProcessing(false)
+              }, 1000)
+            }}
+          >
+            {isProcessing ? 'Processing...' : `Complete Payment - Rs. ${total.toLocaleString()}`}
           </button>
         </div>
       </div>

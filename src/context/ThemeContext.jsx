@@ -26,14 +26,12 @@ export function ThemeProvider({ children }) {
     return savedSettings ? JSON.parse(savedSettings) : {
       autoSave: true,
       compactMode: false,
-      language: 'en',
       dateFormat: 'MM/DD/YYYY',
       timeFormat: '12h',
       soundEnabled: true,
       animationsEnabled: true,
       emailNotifications: true,
       smsNotifications: false,
-      lowStockAlerts: true,
     }
   })
 

@@ -19,9 +19,20 @@
 }
 
 .logo {
-  width: 308px;
+  width: 360px;
   height: auto;
   margin-bottom: 20px;
+  transition: filter var(--transition-base);
+}
+
+/* Make logo black in light mode (if theme is applied) */
+[data-theme="light"] .logo {
+  filter: brightness(0);
+}
+
+/* Keep logo original color in dark mode */
+[data-theme="dark"] .logo {
+  filter: none;
 }
 
 .slogan {

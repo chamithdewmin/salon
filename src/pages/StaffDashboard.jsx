@@ -6,6 +6,7 @@ import EnterprisePOS from '../components/EnterprisePOS'
 import EnterpriseAppointments from '../components/EnterpriseAppointments'
 import EnterpriseServices from '../components/EnterpriseServices'
 import SalaryCalculator from '../components/SalaryCalculator'
+import GuidedTour from '../components/GuidedTour'
 import '../styles/DesignSystem.css'
 import '../styles/Layout.css'
 import '../styles/Dashboard.css'
@@ -55,6 +56,7 @@ function StaffDashboard() {
           </Routes>
         </div>
       </div>
+      <GuidedTour />
     </div>
   )
 }

@@ -1,9 +1,12 @@
 import React from 'react'
 import { useTheme } from '../context/ThemeContext'
+import { useNotification } from '../context/NotificationContext'
+import { playSoundIfEnabled } from '../services/soundService'
 import '../styles/Settings.css'
 
 function Settings() {
   const { theme, notifications, settings, toggleTheme, toggleNotifications, updateSetting } = useTheme()
+  const { success, info } = useNotification()
 
   return (
     <div className="settings-container">
@@ -21,11 +24,17 @@ function Settings() {
               <h3 className="settings-item-title">Theme</h3>
               <p className="settings-item-description">Switch between light and dark mode</p>
             </div>
-            <div className="toggle-switch" onClick={toggleTheme}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              toggleTheme()
+            }}>
               <input
                 type="checkbox"
                 checked={theme === 'dark'}
-                onChange={toggleTheme}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  toggleTheme()
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -42,11 +51,27 @@ function Settings() {
               <h3 className="settings-item-title">Enable Notifications</h3>
               <p className="settings-item-description">Receive alerts and updates</p>
             </div>
-            <div className="toggle-switch" onClick={toggleNotifications}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              const willBeEnabled = !notifications
+              toggleNotifications()
+              // Show notification only when enabling (since disabling would prevent it from showing)
+              if (willBeEnabled) {
+                setTimeout(() => success('Notifications enabled'), 100)
+              }
+            }}>
               <input
                 type="checkbox"
                 checked={notifications}
-                onChange={toggleNotifications}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  const willBeEnabled = !notifications
+                  toggleNotifications()
+                  // Show notification only when enabling (since disabling would prevent it from showing)
+                  if (willBeEnabled) {
+                    setTimeout(() => success('Notifications enabled'), 100)
+                  }
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -59,11 +84,17 @@ function Settings() {
               <h3 className="settings-item-title">Email Notifications</h3>
               <p className="settings-item-description">Receive notifications via email</p>
             </div>
-            <div className="toggle-switch" onClick={() => updateSetting('emailNotifications', !settings.emailNotifications)}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              updateSetting('emailNotifications', !settings.emailNotifications)
+            }}>
               <input
                 type="checkbox"
                 checked={settings.emailNotifications}
-                onChange={() => updateSetting('emailNotifications', !settings.emailNotifications)}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  updateSetting('emailNotifications', !settings.emailNotifications)
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -76,11 +107,17 @@ function Settings() {
               <h3 className="settings-item-title">SMS Notifications</h3>
               <p className="settings-item-description">Receive notifications via SMS</p>
             </div>
-            <div className="toggle-switch" onClick={() => updateSetting('smsNotifications', !settings.smsNotifications)}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              updateSetting('smsNotifications', !settings.smsNotifications)
+            }}>
               <input
                 type="checkbox"
                 checked={settings.smsNotifications}
-                onChange={() => updateSetting('smsNotifications', !settings.smsNotifications)}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  updateSetting('smsNotifications', !settings.smsNotifications)
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -88,22 +125,6 @@ function Settings() {
             </div>
           </div>
 
-          <div className="settings-item">
-            <div className="settings-item-info">
-              <h3 className="settings-item-title">Low Stock Alerts</h3>
-              <p className="settings-item-description">Get notified when inventory is running low</p>
-            </div>
-            <div className="toggle-switch" onClick={() => updateSetting('lowStockAlerts', !settings.lowStockAlerts)}>
-              <input
-                type="checkbox"
-                checked={settings.lowStockAlerts}
-                onChange={() => updateSetting('lowStockAlerts', !settings.lowStockAlerts)}
-                className="toggle-input"
-              />
-              <span className="toggle-slider"></span>
-              <span className="toggle-label">{settings.lowStockAlerts ? 'On' : 'Off'}</span>
-            </div>
-          </div>
         </div>
 
         {/* General Settings */}
@@ -115,11 +136,17 @@ function Settings() {
               <h3 className="settings-item-title">Auto Save</h3>
               <p className="settings-item-description">Automatically save changes</p>
             </div>
-            <div className="toggle-switch" onClick={() => updateSetting('autoSave', !settings.autoSave)}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              updateSetting('autoSave', !settings.autoSave)
+            }}>
               <input
                 type="checkbox"
                 checked={settings.autoSave}
-                onChange={() => updateSetting('autoSave', !settings.autoSave)}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  updateSetting('autoSave', !settings.autoSave)
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -132,11 +159,17 @@ function Settings() {
               <h3 className="settings-item-title">Compact Mode</h3>
               <p className="settings-item-description">Reduce spacing for more content</p>
             </div>
-            <div className="toggle-switch" onClick={() => updateSetting('compactMode', !settings.compactMode)}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              updateSetting('compactMode', !settings.compactMode)
+            }}>
               <input
                 type="checkbox"
                 checked={settings.compactMode}
-                onChange={() => updateSetting('compactMode', !settings.compactMode)}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  updateSetting('compactMode', !settings.compactMode)
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -149,11 +182,17 @@ function Settings() {
               <h3 className="settings-item-title">Sound Effects</h3>
               <p className="settings-item-description">Play sounds for actions</p>
             </div>
-            <div className="toggle-switch" onClick={() => updateSetting('soundEnabled', !settings.soundEnabled)}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              updateSetting('soundEnabled', !settings.soundEnabled)
+            }}>
               <input
                 type="checkbox"
                 checked={settings.soundEnabled}
-                onChange={() => updateSetting('soundEnabled', !settings.soundEnabled)}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  updateSetting('soundEnabled', !settings.soundEnabled)
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -166,11 +205,17 @@ function Settings() {
               <h3 className="settings-item-title">Animations</h3>
               <p className="settings-item-description">Enable smooth transitions and animations</p>
             </div>
-            <div className="toggle-switch" onClick={() => updateSetting('animationsEnabled', !settings.animationsEnabled)}>
+            <div className="toggle-switch" onClick={() => {
+              playSoundIfEnabled('toggle')
+              updateSetting('animationsEnabled', !settings.animationsEnabled)
+            }}>
               <input
                 type="checkbox"
                 checked={settings.animationsEnabled}
-                onChange={() => updateSetting('animationsEnabled', !settings.animationsEnabled)}
+                onChange={() => {
+                  playSoundIfEnabled('toggle')
+                  updateSetting('animationsEnabled', !settings.animationsEnabled)
+                }}
                 className="toggle-input"
               />
               <span className="toggle-slider"></span>
@@ -212,29 +257,6 @@ function Settings() {
             >
               <option value="12h">12 Hour (AM/PM)</option>
               <option value="24h">24 Hour</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Language Section */}
-        <div className="settings-section">
-          <h2 className="settings-section-title">Language</h2>
-          
-          <div className="settings-item">
-            <div className="settings-item-info">
-              <h3 className="settings-item-title">Language</h3>
-              <p className="settings-item-description">Select your preferred language</p>
-            </div>
-            <select
-              className="settings-select"
-              value={settings.language}
-              onChange={(e) => updateSetting('language', e.target.value)}
-            >
-              <option value="en">English</option>
-              <option value="es">Spanish</option>
-              <option value="fr">French</option>
-              <option value="de">German</option>
-              <option value="ar">Arabic</option>
             </select>
           </div>
         </div>

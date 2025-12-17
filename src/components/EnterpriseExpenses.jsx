@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { DollarIcon, HomeIcon, ShoppingBagIcon, XIcon, TrashIcon } from './icons/Icons'
+import { playSoundIfEnabled } from '../services/soundService'
+import { useNotification } from '../context/NotificationContext'
 import '../styles/ExpensesEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseExpenses() {
+  const { success, error, info } = useNotification()
   const [expenses, setExpenses] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
@@ -27,9 +30,25 @@ function EnterpriseExpenses() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    if (!formData.description || !formData.amount || formData.amount <= 0) {
+      error('Please enter a valid description and amount')
+      return
+    }
+    
+    playSoundIfEnabled('create')
     setExpenses([...expenses, { id: Date.now(), ...formData, amount: Number(formData.amount) }])
     setFormData({ date: new Date().toISOString().split('T')[0], description: '', category: 'Needs', amount: '' })
     setShowForm(false)
+    success(`Expense "${formData.description}" added successfully`)
+  }
+
+  const handleDelete = (id) => {
+    const expense = expenses.find(e => e.id === id)
+    if (window.confirm(`Are you sure you want to delete expense "${expense?.description}"?`)) {
+      playSoundIfEnabled('delete')
+      setExpenses(expenses.filter(e => e.id !== id))
+      success(`Expense "${expense?.description}" deleted successfully`)
+    }
   }
 
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0)
@@ -43,7 +62,13 @@ function EnterpriseExpenses() {
           <h2 className="page-title">Expenses</h2>
           <p className="page-subtitle">Track and manage salon expenses</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+        <button 
+          className="btn btn-primary" 
+          onClick={() => {
+            playSoundIfEnabled('click')
+            setShowForm(true)
+          }}
+        >
           + Add Expense
         </button>
       </div>
@@ -85,7 +110,13 @@ function EnterpriseExpenses() {
         <div className="card form-card">
           <div className="card-header">
             <h3 className="card-title">New Expense</h3>
-            <button className="btn-ghost btn-sm" onClick={() => setShowForm(false)}>
+            <button 
+              className="btn-ghost btn-sm" 
+              onClick={() => {
+                playSoundIfEnabled('click')
+                setShowForm(false)
+              }}
+            >
               <XIcon size={18} />
             </button>
           </div>
@@ -135,7 +166,14 @@ function EnterpriseExpenses() {
               </div>
             </div>
             <div className="form-actions">
-              <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+              <button 
+                type="button" 
+                className="btn btn-secondary" 
+                onClick={() => {
+                  playSoundIfEnabled('click')
+                  setShowForm(false)
+                }}
+              >
                 Cancel
               </button>
               <button type="submit" className="btn btn-primary">Add Expense</button>
@@ -178,7 +216,11 @@ function EnterpriseExpenses() {
                     <div className="table-cell-primary">Rs. {expense.amount.toLocaleString()}</div>
                   </td>
                   <td>
-                    <button className="btn-ghost btn-sm">
+                    <button 
+                      className="btn-ghost btn-sm" 
+                      onClick={() => handleDelete(expense.id)}
+                      title="Delete expense"
+                    >
                       <TrashIcon size={18} />
                     </button>
                   </td>

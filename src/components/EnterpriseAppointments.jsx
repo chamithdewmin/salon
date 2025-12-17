@@ -7,10 +7,13 @@ import {
   generateUpdateMessage
 } from '../services/smsService'
 import { scheduleReminder, removeReminder, initializeReminderChecker } from '../services/appointmentReminderService'
+import { playSoundIfEnabled } from '../services/soundService'
+import { useNotification } from '../context/NotificationContext'
 import '../styles/AppointmentsEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseAppointments() {
+  const { success, error, warning, info } = useNotification()
   const [view, setView] = useState('list') // 'list' or 'calendar'
   const [appointments, setAppointments] = useState([])
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
@@ -172,19 +175,23 @@ function EnterpriseAppointments() {
         }
         
         if (message) {
-          const success = await sendSms(formData.phone, message)
-          if (success) {
-            alert(`Appointment ${isEditing ? 'updated' : 'created'} and SMS sent successfully!`)
+          const smsSuccess = await sendSms(formData.phone, message)
+          if (smsSuccess) {
+            playSoundIfEnabled('create')
+            success(`Appointment ${isEditing ? 'updated' : 'created'} and SMS sent successfully!`)
           } else {
-            alert(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
+            playSoundIfEnabled('create')
+            warning(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
           }
         }
-      } catch (error) {
-        console.error('Error sending SMS:', error)
-        alert(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
+      } catch (err) {
+        console.error('Error sending SMS:', err)
+        playSoundIfEnabled('create')
+        warning(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
       }
     } else {
-      alert(`Appointment ${isEditing ? 'updated' : 'created'} successfully!`)
+      playSoundIfEnabled('create')
+      success(`Appointment ${isEditing ? 'updated' : 'created'} successfully!`)
     }
     
     setFormData({
@@ -207,10 +214,13 @@ function EnterpriseAppointments() {
   }
 
   const handleDelete = (id) => {
-    if (confirm('Are you sure you want to delete this appointment?')) {
+    const appointment = appointments.find(a => a.id === id)
+    if (window.confirm(`Are you sure you want to delete the appointment for ${appointment?.clientName}?`)) {
+      playSoundIfEnabled('delete')
       setAppointments(appointments.filter(a => a.id !== id))
       // Remove scheduled reminder if exists
       removeReminder(id)
+      success(`Appointment for ${appointment?.clientName} deleted successfully`)
     }
   }
 
@@ -255,6 +265,7 @@ function EnterpriseAppointments() {
           <button 
             className="btn btn-primary"
             onClick={() => {
+              playSoundIfEnabled('click')
               setShowForm(true)
               setFormData({
                 clientName: '',
@@ -266,6 +277,7 @@ function EnterpriseAppointments() {
                 status: 'pending',
               })
               setEditingId(null)
+              info('Creating new appointment')
             }}
           >
             <PlusIcon size={16} style={{ marginRight: '4px' }} />

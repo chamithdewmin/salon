@@ -23,6 +23,7 @@
   z-index: 100;
   box-shadow: var(--shadow-sm);
   transition: background-color var(--transition-base), border-color var(--transition-base);
+  overflow: hidden;
 }
 
 .sidebar-header {
@@ -34,17 +35,28 @@
 }
 
 .sidebar-logo {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  letter-spacing: -0.5px;
-  transition: color var(--transition-base);
+  max-width: 100%;
+  height: auto;
+  max-height: 50px;
+  object-fit: contain;
+  transition: filter var(--transition-base);
+}
+
+/* Make logo black in light mode */
+[data-theme="light"] .sidebar-logo {
+  filter: brightness(0);
+}
+
+/* Keep logo original color in dark mode */
+[data-theme="dark"] .sidebar-logo {
+  filter: none;
 }
 
 .sidebar-nav {
   flex: 1;
   padding: var(--spacing-md) var(--spacing-md) var(--spacing-lg);
-  overflow-y: auto;
+  overflow-y: hidden;
+  overflow-x: hidden;
 }
 
 .nav-section {
@@ -107,6 +119,11 @@
   color: var(--color-text-secondary);
   transition: color var(--transition-base);
   flex-shrink: 0;
+  stroke-width: 2;
+}
+
+.nav-item-icon svg {
+  stroke-width: 2;
 }
 
 .nav-item.active .nav-item-icon {

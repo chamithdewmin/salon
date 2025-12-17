@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { XIcon, EditIcon, TrashIcon, PlusIcon } from './icons/Icons'
+import { playSoundIfEnabled } from '../services/soundService'
+import { useNotification } from '../context/NotificationContext'
 import '../styles/ServicesEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseServices() {
+  const { success, error, info } = useNotification()
   const [services, setServices] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({ name: '', price: '', category: '' })
@@ -25,10 +28,19 @@ function EnterpriseServices() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    if (!formData.name || !formData.price || !formData.category) {
+      error('Please fill in all fields')
+      return
+    }
+    
     if (editingId) {
-      setServices(services.map(s => s.id === editingId ? { ...s, ...formData } : s))
+      playSoundIfEnabled('create')
+      setServices(services.map(s => s.id === editingId ? { ...s, ...formData, price: Number(formData.price) } : s))
+      success(`Service "${formData.name}" updated successfully`)
     } else {
-      setServices([...services, { id: Date.now(), ...formData }])
+      playSoundIfEnabled('create')
+      setServices([...services, { id: Date.now(), ...formData, price: Number(formData.price) }])
+      success(`Service "${formData.name}" added successfully`)
     }
     setFormData({ name: '', price: '', category: '' })
     setShowForm(false)
@@ -36,14 +48,19 @@ function EnterpriseServices() {
   }
 
   const handleEdit = (service) => {
+    playSoundIfEnabled('click')
     setFormData(service)
     setEditingId(service.id)
     setShowForm(true)
+    info(`Editing service: ${service.name}`)
   }
 
   const handleDelete = (id) => {
-    if (confirm('Are you sure you want to delete this service?')) {
+    const service = services.find(s => s.id === id)
+    if (window.confirm(`Are you sure you want to delete "${service?.name}"?`)) {
+      playSoundIfEnabled('delete')
       setServices(services.filter(s => s.id !== id))
+      success(`Service "${service?.name}" deleted successfully`)
     }
   }
 

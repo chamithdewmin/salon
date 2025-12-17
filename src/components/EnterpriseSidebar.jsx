@@ -13,9 +13,12 @@ import {
   SettingsIcon,
   HelpIcon,
   LogoutIcon,
-  SmsIcon
+  SmsIcon,
+  DollarIcon,
+  ReceiptIcon
 } from './icons/Icons'
 import '../styles/Layout.css'
+import logo from '../assets/salon-logo.png'
 
 function EnterpriseSidebar() {
   const navigate = useNavigate()
@@ -29,11 +32,14 @@ function EnterpriseSidebar() {
     { id: 'pos', label: 'POS Billing', icon: PaymentIcon, path: '/admin/cashier' },
     { id: 'appointments', label: 'Appointments', icon: CalendarIcon, path: '/admin/appointments' },
     { id: 'customers', label: 'Customers', icon: UsersIcon, path: '/admin/customers' },
-    { id: 'staff', label: 'Staff', icon: UserIcon, path: '/admin/add-staff' },
     { id: 'services', label: 'Services', icon: ScissorsIcon, path: '/admin/services' },
+    { id: 'staff', label: 'Staff', icon: UserIcon, path: '/admin/add-staff' },
+    { id: 'expenses', label: 'Add Expenses', icon: DollarIcon, path: '/admin/expenses' },
+    { id: 'transactions', label: 'Transactions', icon: ReceiptIcon, path: '/admin/transactions' },
+    { id: 'salary', label: 'Salary Calculator', icon: PaymentIcon, path: '/admin/salary' },
     { id: 'sms', label: 'SMS Send', icon: SmsIcon, path: '/admin/sms' },
     { id: 'reports', label: 'Reports', icon: ChartIcon, path: '/admin/reports' },
-    { id: 'salary', label: 'Salary Calculator', icon: PaymentIcon, path: '/admin/salary' },
+    { id: 'users', label: 'User Management', icon: UsersIcon, path: '/admin/users' },
   ]
 
   const staffMenuItems = [
@@ -76,18 +82,18 @@ function EnterpriseSidebar() {
   return (
     <div className="sidebar">
       <div className="sidebar-header">
-        <div className="sidebar-logo">{isAdmin ? 'SALON POS' : 'STAFF PORTAL'}</div>
+        <img src={logo} alt="Salon Logo" className="sidebar-logo" />
       </div>
 
       <nav className="sidebar-nav">
         <div className="nav-section">
-          <div className="nav-section-title">Menu</div>
           {menuItems.map((item) => {
             const IconComponent = item.icon
             return (
               <div
                 key={item.id}
                 className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
+                data-tour={item.id}
                 onClick={() => handleNavigation(item.path)}
               >
                 <IconComponent className="nav-item-icon" size={20} />
@@ -99,13 +105,13 @@ function EnterpriseSidebar() {
 
         {isAdmin && (
         <div className="nav-section">
-          <div className="nav-section-title">General</div>
           {generalItems.map((item) => {
             const IconComponent = item.icon
             return (
               <div
                 key={item.id}
                 className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
+                data-tour={item.id}
                 onClick={() => handleNavigation(item.path)}
               >
                 <IconComponent className="nav-item-icon" size={20} />
