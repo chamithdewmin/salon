@@ -146,6 +146,10 @@ function UserManagement() {
 
   return (
     <div className="user-management">
+      <div className="page-header-section">
+        <h1 className="page-title">User Management</h1>
+        <p className="page-subtitle">Manage user accounts, passwords, and access permissions.</p>
+      </div>
 
       {/* User List */}
       <div className="card">

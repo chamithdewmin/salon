@@ -66,6 +66,10 @@ function EnterpriseServices() {
 
   return (
     <div className="services-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">Services</h1>
+        <p className="page-subtitle">Manage your salon services, pricing, and categories.</p>
+      </div>
       <div className="page-header-actions">
         <button
           className="btn btn-primary"

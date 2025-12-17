@@ -90,6 +90,10 @@ function EnterpriseStaff() {
 
   return (
     <div className="staff-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">Staff Management</h1>
+        <p className="page-subtitle">Add, edit, and manage staff members and their details.</p>
+      </div>
       <div className="page-header-actions">
         <button
           className="btn btn-primary"

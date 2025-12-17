@@ -46,6 +46,10 @@ function EnterpriseReports() {
 
   return (
     <div className="reports-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">Reports & Analytics</h1>
+        <p className="page-subtitle">Generate detailed reports and analytics for your business.</p>
+      </div>
       <div className="page-header-actions">
         <div className="report-filters">
           <select

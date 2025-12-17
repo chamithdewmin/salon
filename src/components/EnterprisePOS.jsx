@@ -11,7 +11,6 @@ function EnterprisePOS() {
   const [selectedStaff, setSelectedStaff] = useState('')
   const [customer, setCustomer] = useState({ name: '', phone: '' })
   const [discount, setDiscount] = useState(0)
-  const [tax, setTax] = useState(0)
   const [isProcessing, setIsProcessing] = useState(false)
 
   const services = [
@@ -30,15 +29,25 @@ function EnterprisePOS() {
   ]
 
   const addService = (service) => {
+    // Check if service is already in cart by name (since we want to prevent duplicates)
+    const isAlreadyAdded = selectedServices.some(s => s.name === service.name)
+    
+    if (isAlreadyAdded) {
+      error(`${service.name} is already in the cart`)
+      playSoundIfEnabled('click')
+      return
+    }
+    
     playSoundIfEnabled('click')
-    setSelectedServices([...selectedServices, { ...service, id: Date.now() }])
+    // Use a unique ID for cart items (combine service id with timestamp to ensure uniqueness)
+    setSelectedServices([...selectedServices, { ...service, cartId: Date.now() }])
     success(`${service.name} added to cart`)
   }
 
-  const removeService = (id) => {
+  const removeService = (cartId) => {
     playSoundIfEnabled('click')
-    const service = selectedServices.find(s => s.id === id)
-    setSelectedServices(selectedServices.filter(s => s.id !== id))
+    const service = selectedServices.find(s => s.cartId === cartId)
+    setSelectedServices(selectedServices.filter(s => s.cartId !== cartId))
     if (service) {
       info(`${service.name} removed from cart`)
     }
@@ -46,8 +55,7 @@ function EnterprisePOS() {
 
   const subtotal = selectedServices.reduce((sum, s) => sum + s.price, 0)
   const discountAmount = (subtotal * discount) / 100
-  const taxAmount = ((subtotal - discountAmount) * tax) / 100
-  const total = subtotal - discountAmount + taxAmount
+  const total = subtotal - discountAmount
 
   return (
     <div className="pos-container">
@@ -135,16 +143,16 @@ function EnterprisePOS() {
                 <div className="empty-cart">No services selected</div>
               ) : (
                 selectedServices.map(service => (
-                  <div key={service.id} className="cart-item">
+                  <div key={service.cartId || service.id} className="cart-item">
                     <div className="cart-item-info">
                       <div className="cart-item-name">{service.name}</div>
                       <div className="cart-item-price">Rs. {service.price}</div>
                     </div>
                     <button
                       className="cart-item-remove"
-                      onClick={() => removeService(service.id)}
+                      onClick={() => removeService(service.cartId || service.id)}
                     >
-                      <XIcon size={18} />
+                      <XIcon size={14} />
                     </button>
                   </div>
                 ))
@@ -167,24 +175,12 @@ function EnterprisePOS() {
                     value={discount}
                     onChange={(e) => setDiscount(Number(e.target.value))}
                     placeholder="0"
+                    min="0"
+                    max="100"
                   />
                   <span>%</span>
                 </div>
                 <span className="price-amount">-Rs. {discountAmount.toLocaleString()}</span>
-              </div>
-              <div className="price-row">
-                <span>Tax</span>
-                <div className="price-input-group">
-                  <input
-                    type="number"
-                    className="input input-sm"
-                    value={tax}
-                    onChange={(e) => setTax(Number(e.target.value))}
-                    placeholder="0"
-                  />
-                  <span>%</span>
-                </div>
-                <span className="price-amount">Rs. {taxAmount.toLocaleString()}</span>
               </div>
               <div className="price-row price-row-total">
                 <span>Total</span>
@@ -195,7 +191,13 @@ function EnterprisePOS() {
 
           <button 
             className={`btn btn-primary btn-lg pos-complete-btn ${isProcessing ? 'btn-loading' : ''}`}
-            disabled={selectedServices.length === 0 || isProcessing}
+            disabled={
+              selectedServices.length === 0 || 
+              !selectedStaff || 
+              !customer.name || 
+              !customer.phone || 
+              isProcessing
+            }
             onClick={async () => {
               if (selectedServices.length === 0) {
                 error('Please select at least one service')
@@ -204,6 +206,11 @@ function EnterprisePOS() {
               
               if (!selectedStaff) {
                 error('Please select a staff member')
+                return
+              }
+
+              if (!customer.name || !customer.phone) {
+                error('Please fill in customer details')
                 return
               }
 
@@ -218,7 +225,6 @@ function EnterprisePOS() {
                 setSelectedStaff('')
                 setCustomer({ name: '', phone: '' })
                 setDiscount(0)
-                setTax(0)
                 setIsProcessing(false)
               }, 1000)
             }}

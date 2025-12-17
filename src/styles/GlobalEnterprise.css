@@ -1,11 +1,16 @@
 /* Global Enterprise Styles - Additional Utilities */
 
+.page-header-section {
+  margin-bottom: var(--spacing-xl);
+}
+
 .page-title {
   font-size: 32px;
   font-weight: 700;
   color: var(--color-text-primary);
   letter-spacing: -1px;
-  margin-bottom: var(--spacing-sm);
+  margin: 0 0 var(--spacing-xs) 0;
+  padding: 0;
   line-height: 1.2;
   transition: color var(--transition-base);
 }
@@ -14,6 +19,8 @@
   font-size: 16px;
   color: var(--color-text-secondary);
   font-weight: 400;
+  margin: 0;
+  padding: 0;
   line-height: 1.5;
   transition: color var(--transition-base);
 }

@@ -281,6 +281,10 @@ function EnterpriseTransactions() {
 
   return (
     <div className="transactions-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">Transactions</h1>
+        <p className="page-subtitle">View all income and expense transactions in one place.</p>
+      </div>
 
       {/* Summary Cards */}
       <div className="transactions-stats">

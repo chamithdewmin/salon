@@ -262,6 +262,10 @@ function HelpSupport() {
 
   return (
     <div className="help-support">
+      <div className="page-header-section">
+        <h1 className="page-title">Help & Support</h1>
+        <p className="page-subtitle">Get help, support, and learn how to use the system.</p>
+      </div>
       <div className="page-header-actions">
         <div style={{ display: 'flex', gap: 'var(--spacing-md)' }}>
           <button

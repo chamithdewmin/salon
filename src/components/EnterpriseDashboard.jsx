@@ -108,6 +108,10 @@ function EnterpriseDashboard() {
 
   return (
     <div className="enterprise-dashboard">
+      <div className="page-header-section">
+        <h1 className="page-title">Dashboard</h1>
+        <p className="page-subtitle">Welcome back! Here's your email and user overview.</p>
+      </div>
       <div className="dashboard-stats">
         {statCards.map((card, index) => {
           const IconComponent = card.icon;

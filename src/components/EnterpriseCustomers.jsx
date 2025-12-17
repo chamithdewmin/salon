@@ -1,18 +1,34 @@
 import React, { useState, useEffect } from 'react'
-import { XIcon } from './icons/Icons'
+import { XIcon, SearchIcon } from './icons/Icons'
+import { playSoundIfEnabled } from '../services/soundService'
+import { useNotification } from '../context/NotificationContext'
 import '../styles/CustomersEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseCustomers() {
+  const { success, error, info } = useNotification()
   const [customers, setCustomers] = useState([])
+  const [filteredCustomers, setFilteredCustomers] = useState([])
+  const [searchQuery, setSearchQuery] = useState('')
   const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [showHistoryPopup, setShowHistoryPopup] = useState(false)
   const [customerHistory, setCustomerHistory] = useState([])
   const [historyCustomer, setHistoryCustomer] = useState(null)
+  const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+  })
 
   useEffect(() => {
     loadCustomers()
   }, [])
+
+  useEffect(() => {
+    filterCustomers()
+  }, [customers, searchQuery])
 
   const loadCustomers = () => {
     const customersData = [
@@ -52,6 +68,77 @@ function EnterpriseCustomers() {
     }))
     
     setCustomers(customersWithPoints)
+  }
+
+  const filterCustomers = () => {
+    if (!searchQuery.trim()) {
+      setFilteredCustomers(customers)
+      return
+    }
+
+    const query = searchQuery.toLowerCase().trim()
+    const filtered = customers.filter(customer =>
+      customer.name.toLowerCase().includes(query) ||
+      customer.phone.includes(query)
+    )
+    setFilteredCustomers(filtered)
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    
+    if (editingId) {
+      // Update existing customer
+      setCustomers(customers.map(c => 
+        c.id === editingId 
+          ? { ...c, ...formData, loyaltyPoints: calculateLoyaltyPoints(c.totalSpent) }
+          : c
+      ))
+      playSoundIfEnabled('create')
+      success(`Customer "${formData.name}" updated successfully!`)
+    } else {
+      // Add new customer
+      const newCustomer = {
+        id: Date.now(),
+        ...formData,
+        totalVisits: 0,
+        totalSpent: 0,
+        lastVisit: '',
+        loyaltyPoints: 0,
+      }
+      setCustomers([...customers, newCustomer])
+      playSoundIfEnabled('create')
+      success(`Customer "${formData.name}" added successfully!`)
+    }
+
+    setFormData({ name: '', phone: '', email: '' })
+    setShowForm(false)
+    setEditingId(null)
+  }
+
+  const handleEdit = (customer) => {
+    playSoundIfEnabled('click')
+    setFormData({
+      name: customer.name,
+      phone: customer.phone,
+      email: customer.email,
+    })
+    setEditingId(customer.id)
+    setShowForm(true)
+    setSelectedCustomer(null)
+    info(`Editing customer: ${customer.name}`)
+  }
+
+  const handleDelete = (id) => {
+    const customer = customers.find(c => c.id === id)
+    if (window.confirm(`Are you sure you want to delete customer "${customer?.name}"?`)) {
+      playSoundIfEnabled('delete')
+      setCustomers(customers.filter(c => c.id !== id))
+      if (selectedCustomer?.id === id) {
+        setSelectedCustomer(null)
+      }
+      success(`Customer "${customer?.name}" deleted successfully`)
+    }
   }
 
 
@@ -110,18 +197,155 @@ function EnterpriseCustomers() {
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
   }
 
+  const handleExportExcel = () => {
+    if (!customerHistory || customerHistory.length === 0) {
+      info('No data to export')
+      return
+    }
+
+    playSoundIfEnabled('click')
+    
+    // Create CSV content
+    const headers = ['Date', 'Service', 'Staff', 'Amount (Rs.)', 'Status']
+    const rows = customerHistory.map(item => [
+      formatDate(item.date),
+      item.service,
+      item.staff,
+      item.amount.toLocaleString(),
+      item.status
+    ])
+
+    // Add total row
+    const totalAmount = customerHistory.reduce((sum, item) => sum + item.amount, 0)
+    rows.push(['', '', 'Total Spent:', totalAmount.toLocaleString(), ''])
+
+    // Combine headers and rows
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n')
+
+    // Create and download file
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `Service_History_${historyCustomer.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+    
+    success('Service history exported successfully!')
+  }
+
   return (
     <div className="customers-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">Customers</h1>
+        <p className="page-subtitle">View customer information, history, and loyalty points.</p>
+      </div>
+      {/* Search Bar */}
+      <div className="page-header-actions" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="search-container">
+          <SearchIcon className="search-icon" size={16} />
+          <input
+            type="text"
+            className="input search-input"
+            placeholder="Search by customer name or phone number..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {/* Edit Form */}
+      {showForm && (
+        <div className="card form-card" style={{ marginBottom: 'var(--spacing-lg)' }}>
+          <div className="card-header">
+            <h3 className="card-title">{editingId ? 'Edit Customer' : 'Add New Customer'}</h3>
+            <button
+              className="btn-ghost btn-sm"
+              onClick={() => {
+                setShowForm(false)
+                setFormData({ name: '', phone: '', email: '' })
+                setEditingId(null)
+              }}
+            >
+              <XIcon size={18} />
+            </button>
+          </div>
+          <form onSubmit={handleSubmit} className="card-body">
+            <div className="form-grid">
+              <div className="form-group">
+                <label className="form-label">Customer Name</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                  placeholder="Enter customer name"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Phone Number</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  required
+                  placeholder="Enter phone number"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Email</label>
+                <input
+                  type="email"
+                  className="input"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="Enter email (optional)"
+                />
+              </div>
+            </div>
+            <div className="form-actions">
+              <button 
+                type="button" 
+                className="btn btn-secondary" 
+                onClick={() => {
+                  setShowForm(false)
+                  setFormData({ name: '', phone: '', email: '' })
+                  setEditingId(null)
+                }}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                {editingId ? 'Update' : 'Create'} Customer
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <div className="customers-layout">
         <div className="customers-list-card card">
           <div className="card-header">
             <h3 className="card-title">All Customers</h3>
-            <span className="card-subtitle">{customers.length} customers</span>
+            <span className="card-subtitle">
+              {filteredCustomers.length} {searchQuery ? 'filtered' : 'total'} customers
+            </span>
           </div>
           <div className="card-body">
             <div className="customers-list">
-              {customers.map(customer => (
+              {filteredCustomers.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-secondary)' }}>
+                  {searchQuery ? 'No customers found matching your search.' : 'No customers found.'}
+                </div>
+              ) : (
+                filteredCustomers.map(customer => (
                 <div
                   key={customer.id}
                   className={`customer-item ${selectedCustomer?.id === customer.id ? 'selected' : ''}`}
@@ -142,7 +366,8 @@ function EnterpriseCustomers() {
                     <div className="loyalty-points">{customer.loyaltyPoints} pts</div>
                   </div>
                 </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -203,7 +428,24 @@ function EnterpriseCustomers() {
                 >
                   View History
                 </button>
-                <button className="btn btn-primary">Edit Profile</button>
+                <button 
+                  className="btn btn-primary"
+                  onClick={() => {
+                    handleEdit(selectedCustomer)
+                    setSelectedCustomer(null)
+                  }}
+                >
+                  Edit
+                </button>
+                <button 
+                  className="btn btn-danger"
+                  onClick={() => {
+                    handleDelete(selectedCustomer.id)
+                    setSelectedCustomer(null)
+                  }}
+                >
+                  Delete
+                </button>
               </div>
             </div>
           </div>
@@ -224,15 +466,24 @@ function EnterpriseCustomers() {
                   {historyCustomer.name} - {customerHistory.length} services
                 </p>
               </div>
-              <button
-                className="btn-ghost btn-sm"
-                onClick={() => {
-                  setShowHistoryPopup(false)
-                  setHistoryCustomer(null)
-                }}
-              >
-                <XIcon size={20} />
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleExportExcel}
+                  title="Export to Excel"
+                >
+                  Export Excel
+                </button>
+                <button
+                  className="btn-ghost btn-sm"
+                  onClick={() => {
+                    setShowHistoryPopup(false)
+                    setHistoryCustomer(null)
+                  }}
+                >
+                  <XIcon size={20} />
+                </button>
+              </div>
             </div>
             <div className="history-popup-body">
               {customerHistory.length > 0 ? (

@@ -230,6 +230,10 @@ function EnterpriseAppointments() {
 
   return (
     <div className="appointments-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">Appointments</h1>
+        <p className="page-subtitle">View and manage all customer appointments and bookings.</p>
+      </div>
       <div className="page-actions">
         <div className="view-toggle">
           <button

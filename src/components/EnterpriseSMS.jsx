@@ -275,6 +275,10 @@ function EnterpriseSMS() {
 
   return (
     <div className="sms-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">SMS Sender</h1>
+        <p className="page-subtitle">Send SMS notifications and messages to customers.</p>
+      </div>
 
       <div className="sms-layout-large">
         <div className="card">

@@ -10,9 +10,9 @@ function Settings() {
 
   return (
     <div className="settings-container">
-      <div className="settings-header">
-        <h1 className="settings-title">Settings</h1>
-        <p className="settings-subtitle">Manage your application preferences</p>
+      <div className="page-header-section">
+        <h1 className="page-title">Settings</h1>
+        <p className="page-subtitle">Configure application settings and preferences.</p>
       </div>
 
       <div className="settings-content">

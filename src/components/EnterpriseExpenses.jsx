@@ -57,6 +57,10 @@ function EnterpriseExpenses() {
 
   return (
     <div className="expenses-enterprise">
+      <div className="page-header-section">
+        <h1 className="page-title">Expenses</h1>
+        <p className="page-subtitle">Track and manage all business expenses and costs.</p>
+      </div>
       <div className="page-header-actions">
         <button 
           className="btn btn-primary" 

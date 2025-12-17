@@ -6,6 +6,28 @@
   gap: var(--spacing-lg);
 }
 
+.search-container {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  padding-left: 40px !important;
+}
+
 .header-search {
   width: 300px;
 }
@@ -32,6 +54,7 @@
   cursor: pointer;
   transition: all var(--transition-fast);
   background: var(--color-card-bg);
+  position: relative;
 }
 
 .customer-item:hover {
@@ -90,6 +113,22 @@
   padding: 4px 8px;
   background: var(--color-bg-tertiary);
   border-radius: var(--radius-sm);
+}
+
+.customer-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  margin-left: var(--spacing-sm);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.customer-item:hover .customer-actions {
+  opacity: 1;
+}
+
+.customer-actions button {
+  padding: 4px;
 }
 
 .customer-details-header {
@@ -173,6 +212,12 @@
   padding-top: var(--spacing-lg);
   margin-top: var(--spacing-lg);
   border-top: 1px solid var(--color-border);
+}
+
+.details-actions .btn {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
 }
 
 /* Customer History Popup */
