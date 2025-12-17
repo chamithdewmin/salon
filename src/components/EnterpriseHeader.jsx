@@ -53,7 +53,6 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
           title="Notifications"
         >
           <BellIcon size={18} />
-          <span className="badge"></span>
         </button>
         <div className="user-profile" data-tour="user-profile">
           <div className="user-avatar">A</div>
