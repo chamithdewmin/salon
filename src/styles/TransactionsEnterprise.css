@@ -20,11 +20,13 @@
   transition: all var(--transition-base);
 }
 
+/* Light mode: White card background */
 [data-theme="light"] .stat-card-enterprise {
-  background: var(--color-gray-800);
-  border-color: var(--color-gray-700);
+  background: var(--color-card-bg);
+  border-color: var(--color-border);
 }
 
+/* Dark mode: Keep dark background */
 [data-theme="dark"] .stat-card-enterprise {
   background: var(--color-gray-800);
   border-color: var(--color-gray-700);
@@ -34,6 +36,10 @@
   box-shadow: var(--shadow-lg);
   transform: translateY(-2px);
   border-color: var(--color-gray-600);
+}
+
+[data-theme="light"] .stat-card-enterprise:hover {
+  border-color: var(--color-gray-300);
 }
 
 .stat-card-header {
@@ -49,23 +55,71 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-white);
+  background-color: transparent;
+  border: 0.5px solid var(--color-white);
+  border-radius: var(--radius-md);
   flex-shrink: 0;
 }
 
+.stat-card-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
 .stat-card-icon svg {
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
+  stroke: var(--color-white);
+  stroke-width: 2.5;
+  fill: var(--color-white);
   color: var(--color-white);
+}
+
+/* Light mode: Dark border with dark icon */
+[data-theme="light"] .stat-card-icon {
+  border: 0.5px solid var(--color-gray-900);
+}
+
+[data-theme="light"] .stat-card-icon svg {
+  color: var(--color-gray-900);
+  stroke: var(--color-gray-900);
+  fill: var(--color-gray-900);
+  stroke-width: 2.5;
+}
+
+/* Dark mode: White border with white icon */
+[data-theme="dark"] .stat-card-icon {
+  border: 0.5px solid var(--color-white);
+}
+
+[data-theme="dark"] .stat-card-icon svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  fill: var(--color-white) !important;
+  stroke-width: 2.5 !important;
+  fill-opacity: 1 !important;
+}
+
+[data-theme="dark"] .stat-card-icon svg * {
+  fill: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 .stat-card-title {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-gray-400);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+/* Light mode: Darker text for better contrast */
+[data-theme="light"] .stat-card-title {
+  color: var(--color-gray-500);
+}
+
+/* Dark mode: Light gray text */
+[data-theme="dark"] .stat-card-title {
+  color: var(--color-gray-400);
 }
 
 .stat-card-value {
@@ -75,6 +129,16 @@
   margin-bottom: var(--spacing-xs);
   line-height: 1.2;
   letter-spacing: -0.5px;
+}
+
+/* Light mode: Dark text */
+[data-theme="light"] .stat-card-value {
+  color: var(--color-gray-900);
+}
+
+/* Dark mode: White text */
+[data-theme="dark"] .stat-card-value {
+  color: var(--color-white);
 }
 
 .stat-card-change {
@@ -87,9 +151,29 @@
   color: var(--color-gray-400);
 }
 
+/* Light mode: Slightly darker neutral text */
+[data-theme="light"] .stat-card-change.neutral {
+  color: var(--color-gray-500);
+}
+
+/* Dark mode: Light gray neutral text */
+[data-theme="dark"] .stat-card-change.neutral {
+  color: var(--color-gray-400);
+}
+
 .label-icon {
   margin-right: 6px;
   vertical-align: middle;
+}
+
+[data-theme="dark"] .label-icon {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .label-icon svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  fill: none;
 }
 
 .form-grid {

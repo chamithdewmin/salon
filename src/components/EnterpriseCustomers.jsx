@@ -112,12 +112,6 @@ function EnterpriseCustomers() {
 
   return (
     <div className="customers-enterprise">
-      <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">Customers</h2>
-          <p className="page-subtitle">Manage customer profiles and loyalty programs</p>
-        </div>
-      </div>
 
       <div className="customers-layout">
         <div className="customers-list-card card">

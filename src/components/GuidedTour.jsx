@@ -158,6 +158,14 @@ const tourSteps = [
     position: 'bottom',
     route: null,
   },
+  {
+    id: 'logout',
+    title: 'Logout',
+    description: 'Sign out of your account securely. Click this button to end your session and return to the login page.',
+    target: '.sidebar-footer .nav-item[data-tour="logout"]',
+    position: 'right',
+    route: null,
+  },
 ]
 
 function GuidedTour() {
@@ -181,8 +189,8 @@ function GuidedTour() {
   // Filter tour steps based on user role
   const filteredSteps = tourSteps.filter(step => {
     if (userRole === 'staff') {
-      // Staff can see: POS, Appointments, Services, Salary, and header buttons
-      return ['pos', 'appointments', 'services', 'salary', 'guided-tour-btn', 'theme-toggle', 'calendar', 'notifications', 'user-profile'].includes(step.id)
+      // Staff can see: POS, Appointments, Services, Salary, header buttons, and logout
+      return ['pos', 'appointments', 'services', 'salary', 'guided-tour-btn', 'theme-toggle', 'calendar', 'notifications', 'user-profile', 'logout'].includes(step.id)
     }
     // Admin sees all steps
     return true

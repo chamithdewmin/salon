@@ -58,10 +58,6 @@ function EnterpriseExpenses() {
   return (
     <div className="expenses-enterprise">
       <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">Expenses</h2>
-          <p className="page-subtitle">Track and manage salon expenses</p>
-        </div>
         <button 
           className="btn btn-primary" 
           onClick={() => {

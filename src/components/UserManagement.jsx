@@ -146,14 +146,6 @@ function UserManagement() {
 
   return (
     <div className="user-management">
-      <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">User Management</h2>
-          <p className="page-subtitle">
-            {isAdmin ? 'Manage user accounts and passwords' : 'Change your password'}
-          </p>
-        </div>
-      </div>
 
       {/* User List */}
       <div className="card">

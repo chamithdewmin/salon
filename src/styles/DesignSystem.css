@@ -302,7 +302,10 @@ body {
   color: var(--color-text-secondary);
 }
 
-[data-theme="dark"] .nav-item:hover .nav-item-icon,
+[data-theme="dark"] .nav-item:hover .nav-item-icon {
+  color: var(--color-white);
+}
+
 [data-theme="dark"] .header-icon-btn:hover svg,
 [data-theme="dark"] .btn-ghost:hover svg,
 [data-theme="dark"] .action-buttons button:hover svg,
@@ -386,6 +389,27 @@ body {
 
 .input::placeholder {
   color: var(--color-text-tertiary);
+}
+
+/* Date input calendar icon styling */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(0);
+  opacity: 0.7;
+  transition: opacity var(--transition-base);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.9;
+}
+
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
 
 /* Tables */

@@ -23,7 +23,10 @@ svg {
   color: var(--color-text-secondary) !important;
 }
 
-[data-theme="dark"] .nav-item:hover .nav-item-icon,
+[data-theme="dark"] .nav-item:hover .nav-item-icon {
+  color: var(--color-white) !important;
+}
+
 [data-theme="dark"] .header-icon-btn:hover svg,
 [data-theme="dark"] .btn-ghost:hover svg,
 [data-theme="dark"] .action-buttons button:hover svg,
@@ -106,6 +109,12 @@ button svg,
 .label-icon {
   margin-right: var(--spacing-xs);
   flex-shrink: 0;
+}
+
+[data-theme="dark"] .label-icon svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  fill: none;
 }
 
 /* Icon button spacing */

@@ -14,18 +14,34 @@
 }
 
 .stat-card-enterprise {
-  background: var(--color-card-bg);
-  border: 1px solid var(--color-border);
+  background: var(--color-gray-800);
+  border: 1px solid var(--color-gray-700);
   border-radius: var(--radius-lg);
   padding: var(--spacing-lg);
   box-shadow: var(--shadow-sm);
   transition: all var(--transition-base);
 }
 
+/* Light mode: White card background */
+[data-theme="light"] .stat-card-enterprise {
+  background: var(--color-card-bg);
+  border-color: var(--color-border);
+}
+
+/* Dark mode: Keep dark background */
+[data-theme="dark"] .stat-card-enterprise {
+  background: var(--color-gray-800);
+  border-color: var(--color-gray-700);
+}
+
 .stat-card-enterprise:hover {
   box-shadow: var(--shadow-md);
-  border-color: var(--color-text-tertiary);
+  border-color: var(--color-gray-600);
   transform: translateY(-2px);
+}
+
+[data-theme="light"] .stat-card-enterprise:hover {
+  border-color: var(--color-gray-300);
 }
 
 .stat-card-header {
@@ -41,34 +57,96 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-bg-tertiary);
+  background-color: transparent;
+  border: 0.5px solid var(--color-white);
   border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.stat-card-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .stat-card-icon svg {
-  color: var(--color-gray-700);
+  color: var(--color-white);
+  stroke: var(--color-white);
+  fill: var(--color-white);
+  stroke-width: 2.5;
+}
+
+/* Light mode: Dark border with dark icon */
+[data-theme="light"] .stat-card-icon {
+  background-color: transparent;
+  border: 0.5px solid var(--color-gray-900);
+}
+
+[data-theme="light"] .stat-card-icon svg {
+  color: var(--color-gray-900);
+  stroke: var(--color-gray-900);
+  fill: var(--color-gray-900);
+  stroke-width: 2.5;
+}
+
+/* Dark mode: White border with white icon */
+[data-theme="dark"] .stat-card-icon {
+  background-color: transparent;
+  border: 0.5px solid var(--color-white);
+}
+
+[data-theme="dark"] .stat-card-icon svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  fill: var(--color-white) !important;
+  stroke-width: 2.5 !important;
+  fill-opacity: 1 !important;
+}
+
+[data-theme="dark"] .stat-card-icon svg * {
+  fill: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 .stat-card-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-gray-400);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
+/* Light mode: Darker text for better contrast */
+[data-theme="light"] .stat-card-title {
+  color: var(--color-gray-500);
+}
+
+/* Dark mode: Light gray text */
+[data-theme="dark"] .stat-card-title {
+  color: var(--color-gray-400);
+}
+
 .stat-card-value {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--color-white);
   letter-spacing: -0.5px;
   margin-bottom: var(--spacing-sm);
   line-height: 1.2;
 }
 
+/* Light mode: Dark text */
+[data-theme="light"] .stat-card-value {
+  color: var(--color-gray-900);
+}
+
+/* Dark mode: White text */
+[data-theme="dark"] .stat-card-value {
+  color: var(--color-white);
+}
+
 .stat-card-change {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -81,7 +159,17 @@
 }
 
 .stat-card-change.neutral {
-  color: var(--color-gray-600);
+  color: var(--color-gray-400);
+}
+
+/* Light mode: Slightly darker neutral text */
+[data-theme="light"] .stat-card-change.neutral {
+  color: var(--color-gray-500);
+}
+
+/* Dark mode: Light gray neutral text */
+[data-theme="dark"] .stat-card-change.neutral {
+  color: var(--color-gray-400);
 }
 
 /* Charts */

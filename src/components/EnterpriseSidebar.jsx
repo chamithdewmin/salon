@@ -124,7 +124,7 @@ function EnterpriseSidebar() {
       </nav>
 
       <div className="sidebar-footer">
-        <div className="nav-item" onClick={handleLogout}>
+        <div className="nav-item" data-tour="logout" onClick={handleLogout}>
           <LogoutIcon className="nav-item-icon" size={20} />
           <span>Logout</span>
         </div>

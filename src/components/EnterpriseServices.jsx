@@ -67,10 +67,6 @@ function EnterpriseServices() {
   return (
     <div className="services-enterprise">
       <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">Services</h2>
-          <p className="page-subtitle">Manage your salon services and pricing</p>
-        </div>
         <button
           className="btn btn-primary"
           onClick={() => {

@@ -127,13 +127,7 @@ function SalaryCalculator() {
 
   return (
     <div className="salary-calculator">
-      <div className="salary-header">
-        <h1 className="salary-title">Salary Calculator</h1>
-        <p className="salary-subtitle">
-          {isAdmin ? 'Calculate staff salary based on 50-50 revenue sharing' : 'View your salary based on 50-50 revenue sharing'}
-        </p>
-        <div className="revenue-sharing-info" style={{ 
-          marginTop: '12px', 
+      <div className="revenue-sharing-info" style={{ 
           padding: '12px', 
           backgroundColor: 'var(--color-bg-tertiary)', 
           borderRadius: '8px',
@@ -142,7 +136,6 @@ function SalaryCalculator() {
         }}>
           <strong>Revenue Sharing Model:</strong> Every service is split 50% to staff member and 50% to salon owner. No fixed base salary.
         </div>
-      </div>
 
       <div className="salary-content">
         <div className="salary-filters card">

@@ -47,10 +47,6 @@ function EnterpriseReports() {
   return (
     <div className="reports-enterprise">
       <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">Reports & Analytics</h2>
-          <p className="page-subtitle">Comprehensive business insights and performance metrics</p>
-        </div>
         <div className="report-filters">
           <select
             className="input input-sm"

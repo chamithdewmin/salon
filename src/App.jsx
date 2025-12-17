@@ -47,15 +47,15 @@ function App() {
 
   return (
     <ThemeProvider>
-      <AuthProvider>
+    <AuthProvider>
         <NotificationProvider>
           <GuidedTourProvider>
-            <Router>
-              <AppRoutes />
-            </Router>
+      <Router>
+        <AppRoutes />
+      </Router>
           </GuidedTourProvider>
         </NotificationProvider>
-      </AuthProvider>
+    </AuthProvider>
     </ThemeProvider>
   )
 }

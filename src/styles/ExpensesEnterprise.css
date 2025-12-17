@@ -12,6 +12,56 @@
   gap: var(--spacing-lg);
 }
 
+/* Stat Card Icon Styles - White border with white icons */
+.stat-card-icon {
+  background-color: transparent;
+  border: 0.5px solid var(--color-white);
+  border-radius: var(--radius-md);
+}
+
+.stat-card-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.stat-card-icon svg {
+  color: var(--color-white);
+  stroke: var(--color-white);
+  fill: var(--color-white);
+  stroke-width: 2.5;
+}
+
+/* Light mode: Dark border with dark icon */
+[data-theme="light"] .stat-card-icon {
+  border: 0.5px solid var(--color-gray-900);
+}
+
+[data-theme="light"] .stat-card-icon svg {
+  color: var(--color-gray-900);
+  stroke: var(--color-gray-900);
+  fill: var(--color-gray-900);
+  stroke-width: 2.5;
+}
+
+/* Dark mode: White border with white icon */
+[data-theme="dark"] .stat-card-icon {
+  border: 0.5px solid var(--color-white);
+}
+
+[data-theme="dark"] .stat-card-icon svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  fill: var(--color-white) !important;
+  stroke-width: 2.5 !important;
+  fill-opacity: 1 !important;
+}
+
+[data-theme="dark"] .stat-card-icon svg * {
+  fill: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .expenses-stats {

@@ -53,12 +53,6 @@ function EnterpriseStaffSalary() {
 
   return (
     <div className="staff-salary-enterprise">
-      <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">Staff Salary</h2>
-          <p className="page-subtitle">Calculate staff salaries based on 50-50 revenue sharing model</p>
-        </div>
-      </div>
 
       <div className="salary-layout">
         <div className="card">

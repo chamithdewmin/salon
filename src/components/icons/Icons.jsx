@@ -340,7 +340,7 @@ export const BookIcon = ({ className = '', size = 20 }) => (
 export const TourIcon = ({ className = '', size = 20 }) => (
   <Icon className={className} size={size}>
     <circle cx="12" cy="12" r="10"></circle>
-    <polygon points="12 6 16 14 12 12 8 14 12 6"></polygon>
+    <polygon points="12 6 16 14 12 12 8 14 12 6"></polygon> 
   </Icon>
 )
 

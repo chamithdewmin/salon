@@ -91,10 +91,6 @@ function EnterpriseStaff() {
   return (
     <div className="staff-enterprise">
       <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">Staff Management</h2>
-          <p className="page-subtitle">Manage staff members, roles, and performance</p>
-        </div>
         <button
           className="btn btn-primary"
           onClick={() => {

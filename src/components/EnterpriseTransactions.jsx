@@ -281,12 +281,6 @@ function EnterpriseTransactions() {
 
   return (
     <div className="transactions-enterprise">
-      <div className="page-header-actions">
-        <div>
-          <h2 className="page-title">Transactions</h2>
-          <p className="page-subtitle">Track and search all income and expense transactions</p>
-        </div>
-      </div>
 
       {/* Summary Cards */}
       <div className="transactions-stats">

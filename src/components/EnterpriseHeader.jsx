@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { SearchIcon, CalendarIcon, BellIcon, SunIcon, MoonIcon, TourIcon } from './icons/Icons'
+import { CalendarIcon, BellIcon, SunIcon, MoonIcon, TourIcon } from './icons/Icons'
 import { useTheme } from '../context/ThemeContext'
 import { useGuidedTour } from '../context/GuidedTourContext'
 import { playSoundIfEnabled } from '../services/soundService'
@@ -16,13 +16,6 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
     <div className="top-header">
       <div className="header-left">
         <h1 className="header-title">{pageTitle}</h1>
-        <div className="header-search">
-          <SearchIcon className="header-search-icon" size={18} />
-          <input
-            type="text"
-            placeholder="Search appointments, customers, services..."
-          />
-        </div>
       </div>
 
       <div className="header-right">
@@ -39,7 +32,7 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
           <span>Guided Tour</span>
         </button>
         <button 
-          className="header-icon-btn"
+          className="header-icon-btn" 
           data-tour="theme-toggle"
           title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           onClick={toggleTheme}
@@ -47,7 +40,7 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
           {theme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
         </button>
         <button 
-          className="header-icon-btn"
+          className="header-icon-btn" 
           data-tour="calendar"
           title="Calendar"
           onClick={() => setIsCalendarOpen(!isCalendarOpen)}

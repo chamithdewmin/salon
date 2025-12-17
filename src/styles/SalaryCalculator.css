@@ -1,7 +1,7 @@
 .salary-calculator {
-  padding: var(--spacing-xl);
-  max-width: 1200px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
 }
 
 .salary-header {
@@ -26,7 +26,11 @@
 .salary-content {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xl);
+  gap: var(--spacing-lg);
+}
+
+.revenue-sharing-info {
+  margin-bottom: var(--spacing-lg);
 }
 
 .salary-filters {
@@ -67,6 +71,16 @@
 
 .label-icon {
   color: var(--color-text-tertiary);
+}
+
+[data-theme="dark"] .label-icon {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .label-icon svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  fill: none;
 }
 
 .salary-results {
@@ -371,9 +385,6 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .salary-calculator {
-    padding: var(--spacing-md);
-  }
 
   .filter-header,
   .filter-body,
