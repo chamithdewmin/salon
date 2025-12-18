@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { SearchIcon, CalendarIcon, UserIcon, PhoneIcon, FilterIcon, XIcon, EditIcon, TrashIcon, CheckIcon, DollarIcon, ChartIcon, MinusIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
+import ConfirmationModal from './ConfirmationModal'
+import EmptyState from './EmptyState'
+import LoadingSpinner from './LoadingSpinner'
 import '../styles/TransactionsEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -9,6 +12,8 @@ function EnterpriseTransactions() {
   const { success, error, info } = useNotification()
   const [transactions, setTransactions] = useState([])
   const [filteredTransactions, setFilteredTransactions] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, transactionId: null, transaction: null })
   
   // Filter states
   const [startDate, setStartDate] = useState('')
@@ -22,7 +27,9 @@ function EnterpriseTransactions() {
   const [editFormData, setEditFormData] = useState(null)
 
   useEffect(() => {
+    setLoading(true)
     loadTransactions()
+    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
@@ -247,11 +254,19 @@ function EnterpriseTransactions() {
 
   const handleDelete = (id) => {
     const transaction = transactions.find(t => t.id === id)
-    if (window.confirm(`Are you sure you want to delete transaction ${transaction?.transactionId}?`)) {
-      playSoundIfEnabled('delete')
-      setTransactions(transactions.filter(t => t.id !== id))
-      success(`Transaction ${transaction?.transactionId} deleted successfully`)
-    }
+    setDeleteModal({
+      isOpen: true,
+      transactionId: id,
+      transaction: transaction
+    })
+  }
+
+  const confirmDelete = () => {
+    const { transactionId, transaction } = deleteModal
+    playSoundIfEnabled('delete')
+    setTransactions(transactions.filter(t => t.id !== transactionId))
+    success(`Transaction ${transaction?.transactionId} deleted successfully`)
+    setDeleteModal({ isOpen: false, transactionId: null, transaction: null })
   }
 
   const handleSaveEdit = (id) => {
@@ -461,14 +476,19 @@ function EnterpriseTransactions() {
           </div>
         </div>
         <div className="card-body">
-          {filteredTransactions.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">📋</div>
-              <div className="empty-state-title">No transactions found</div>
-              <div className="empty-state-description">
-                Try adjusting your filters or search criteria
-              </div>
+          {loading ? (
+            <div style={{ padding: 'var(--spacing-3xl)', textAlign: 'center' }}>
+              <LoadingSpinner size="large" text="Loading transactions..." />
             </div>
+          ) : filteredTransactions.length === 0 ? (
+            <EmptyState
+              icon="📊"
+              title="No transactions found"
+              message={searchQuery || startDate || endDate || staffName || customerName || customerPhone || transactionType !== 'all'
+                ? 'Try adjusting your filters to see more results.'
+                : 'No transactions have been recorded yet.'}
+              type={searchQuery || startDate || endDate ? 'search' : 'default'}
+            />
           ) : (
             <div className="table-container">
               <table className="table">

@@ -6,7 +6,7 @@ import '../styles/SMSEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseSMS() {
-  const { showNotification } = useNotification()
+  const { success, error, info, warning } = useNotification()
   const [customers, setCustomers] = useState([])
   const [selectedCustomerIds, setSelectedCustomerIds] = useState([])
   const [selectAll, setSelectAll] = useState(false)
@@ -40,9 +40,9 @@ function EnterpriseSMS() {
         { id: 10, name: 'Henry White', phone: '0770123456' },
       ]
       setCustomers(mockCustomers)
-    } catch (error) {
-      console.error('Error loading customers:', error)
-      showNotification('Error loading customers', 'error')
+    } catch (err) {
+      console.error('Error loading customers:', err)
+      error('Error loading customers')
     }
   }
 
@@ -115,16 +115,17 @@ function EnterpriseSMS() {
     const recipients = getSelectedRecipients()
     
     if (recipients.length === 0) {
-      alert('Please select at least one customer or enter a phone number.')
+      error('Please select at least one customer or enter a phone number.')
       return
     }
 
     if (!message.trim()) {
-      alert('Please enter a message.')
+      error('Please enter a message.')
       return
     }
 
     setSending(true)
+    playSoundIfEnabled('click')
     
     try {
       let successCount = 0
@@ -142,9 +143,9 @@ function EnterpriseSMS() {
       }
 
       if (failCount === 0) {
-        alert(`SMS sent successfully to ${successCount} recipient(s)!`)
+        success(`SMS sent successfully to ${successCount} recipient(s)!`)
       } else {
-        alert(`SMS sent to ${successCount} recipient(s), ${failCount} failed.`)
+        warning(`SMS sent to ${successCount} recipient(s), ${failCount} failed.`)
       }
 
       // Reset form
@@ -152,9 +153,9 @@ function EnterpriseSMS() {
       setSelectAll(false)
       setManualNumbers([''])
       setMessage('')
-    } catch (error) {
-      console.error('Error sending SMS:', error)
-      alert('Error sending SMS. Please try again.')
+    } catch (err) {
+      console.error('Error sending SMS:', err)
+      error('Error sending SMS. Please try again.')
     } finally {
       setSending(false)
     }
@@ -166,8 +167,9 @@ function EnterpriseSMS() {
       if (saved) {
         return JSON.parse(saved)
       }
-    } catch (error) {
-      console.error('Error loading templates:', error)
+    } catch (err) {
+      console.error('Error loading templates:', err)
+      error('Error loading templates')
     }
     // Default templates
     return [

@@ -5,12 +5,14 @@ import {
 } from 'recharts'
 import { useTheme } from '../context/ThemeContext'
 import { DollarIcon, ChartIcon, CalendarIcon, UserIcon } from './icons/Icons'
+import LoadingSpinner from './LoadingSpinner'
 import '../styles/DashboardEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 import '../styles/ChartTheme.css'
 
 function EnterpriseDashboard() {
   const { theme } = useTheme()
+  const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({
     dailyRevenue: 0,
     monthlySales: 0,
@@ -36,7 +38,9 @@ function EnterpriseDashboard() {
   }
 
   useEffect(() => {
+    setLoading(true)
     loadDashboardData()
+    setTimeout(() => setLoading(false), 800) // Simulate loading
   }, [])
 
   const loadDashboardData = async () => {
@@ -104,6 +108,20 @@ function EnterpriseDashboard() {
       icon: UserIcon,
     },
   ]
+
+  if (loading) {
+    return (
+      <div className="enterprise-dashboard">
+        <div className="page-header-section">
+          <h1 className="page-title">Dashboard</h1>
+          <p className="page-subtitle">Welcome back! Here's your overview.</p>
+        </div>
+        <div style={{ padding: 'var(--spacing-3xl)', textAlign: 'center' }}>
+          <LoadingSpinner size="large" text="Loading dashboard data..." />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="enterprise-dashboard">

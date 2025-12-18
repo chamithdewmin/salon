@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { DollarIcon, HomeIcon, ShoppingBagIcon, XIcon, TrashIcon, PlusIcon, SearchIcon, EditIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
+import LoadingSpinner from './LoadingSpinner'
+import EmptyState from './EmptyState'
+import ConfirmationModal from './ConfirmationModal'
 import '../styles/ExpensesEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -11,7 +14,10 @@ function EnterpriseExpenses() {
   const [filteredExpenses, setFilteredExpenses] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, expenseId: null, expense: null })
   const [editingId, setEditingId] = useState(null)
+  const [formErrors, setFormErrors] = useState({})
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
     description: '',
@@ -20,7 +26,9 @@ function EnterpriseExpenses() {
   })
 
   useEffect(() => {
+    setLoading(true)
     loadExpenses()
+    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
@@ -54,8 +62,8 @@ function EnterpriseExpenses() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!formData.description || !formData.amount || formData.amount <= 0) {
-      error('Please enter a valid description and amount')
+    if (!validateForm()) {
+      error('Please fill in all required fields correctly')
       return
     }
     
@@ -89,11 +97,19 @@ function EnterpriseExpenses() {
 
   const handleDelete = (id) => {
     const expense = expenses.find(e => e.id === id)
-    if (window.confirm(`Are you sure you want to delete expense "${expense?.description}"?`)) {
-      playSoundIfEnabled('delete')
-      setExpenses(expenses.filter(e => e.id !== id))
-      success(`Expense "${expense?.description}" deleted successfully`)
-    }
+    setDeleteModal({
+      isOpen: true,
+      expenseId: id,
+      expense: expense
+    })
+  }
+
+  const confirmDelete = () => {
+    const { expenseId, expense } = deleteModal
+    playSoundIfEnabled('delete')
+    setExpenses(expenses.filter(e => e.id !== expenseId))
+    success(`Expense "${expense?.description}" deleted successfully`)
+    setDeleteModal({ isOpen: false, expenseId: null, expense: null })
   }
 
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0)
@@ -116,6 +132,17 @@ function EnterpriseExpenses() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              className="clear-search-btn"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              title="Clear search"
+            >
+              <XIcon size={16} />
+            </button>
+          )}
         </div>
         <button 
           className="btn btn-primary" 
@@ -182,46 +209,84 @@ function EnterpriseExpenses() {
           <form onSubmit={handleSubmit} className="card-body">
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label">Date</label>
+                <label className="form-label">
+                  Date <span className="required-asterisk">*</span>
+                </label>
                 <input
                   type="date"
                   className="input"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  required
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">Description</label>
+                <label className="form-label">
+                  Description <span className="required-asterisk">*</span>
+                </label>
                 <input
                   type="text"
-                  className="input"
+                  className={`input ${formErrors.description ? 'input-error' : ''}`}
                   value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, description: e.target.value })
+                    if (formErrors.description) {
+                      setFormErrors({ ...formErrors, description: '' })
+                    }
+                  }}
+                  placeholder="Enter expense description"
+                  aria-invalid={!!formErrors.description}
+                  aria-describedby={formErrors.description ? 'description-error' : undefined}
                 />
+                {formErrors.description && (
+                  <span id="description-error" className="form-error">{formErrors.description}</span>
+                )}
               </div>
               <div className="form-group">
-                <label className="form-label">Category</label>
+                <label className="form-label">
+                  Category <span className="required-asterisk">*</span>
+                </label>
                 <select
-                  className="input"
+                  className={`input ${formErrors.category ? 'input-error' : ''}`}
                   value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, category: e.target.value })
+                    if (formErrors.category) {
+                      setFormErrors({ ...formErrors, category: '' })
+                    }
+                  }}
+                  aria-invalid={!!formErrors.category}
+                  aria-describedby={formErrors.category ? 'category-error' : undefined}
                 >
                   <option value="Needs">Needs</option>
                   <option value="Wants">Wants</option>
                 </select>
+                {formErrors.category && (
+                  <span id="category-error" className="form-error">{formErrors.category}</span>
+                )}
               </div>
               <div className="form-group">
-                <label className="form-label">Amount (Rs.)</label>
+                <label className="form-label">
+                  Amount (Rs.) <span className="required-asterisk">*</span>
+                </label>
                 <input
                   type="number"
-                  className="input"
+                  className={`input ${formErrors.amount ? 'input-error' : ''}`}
                   value={formData.amount}
-                  onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, amount: e.target.value })
+                    if (formErrors.amount) {
+                      setFormErrors({ ...formErrors, amount: '' })
+                    }
+                  }}
+                  placeholder="0"
+                  min="0"
+                  step="0.01"
+                  aria-invalid={!!formErrors.amount}
+                  aria-describedby={formErrors.amount ? 'amount-error' : undefined}
                 />
+                {formErrors.amount && (
+                  <span id="amount-error" className="form-error">{formErrors.amount}</span>
+                )}
               </div>
             </div>
             <div className="form-actions">
@@ -264,10 +329,30 @@ function EnterpriseExpenses() {
               </tr>
             </thead>
             <tbody>
-              {filteredExpenses.length === 0 ? (
+              {loading ? (
                 <tr>
-                  <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-secondary)' }}>
-                    {searchQuery ? 'No expenses found matching your search.' : 'No expenses found.'}
+                  <td colSpan="5" style={{ textAlign: 'center', padding: 'var(--spacing-3xl)' }}>
+                    <LoadingSpinner size="large" text="Loading expenses..." />
+                  </td>
+                </tr>
+              ) : filteredExpenses.length === 0 ? (
+                <tr>
+                  <td colSpan="5" style={{ padding: 0, border: 'none' }}>
+                    <EmptyState
+                      icon="💰"
+                      title={searchQuery ? "No expenses found" : "No expenses yet"}
+                      message={searchQuery 
+                        ? `No expenses match "${searchQuery}". Try a different search term.`
+                        : "Get started by adding your first expense."
+                      }
+                      actionLabel={searchQuery ? undefined : "Add Expense"}
+                      onAction={searchQuery ? undefined : () => {
+                        setShowForm(true)
+                        setFormData({ date: new Date().toISOString().split('T')[0], description: '', category: 'Needs', amount: '' })
+                        setEditingId(null)
+                      }}
+                      type={searchQuery ? 'search' : 'default'}
+                    />
                   </td>
                 </tr>
               ) : (
@@ -312,6 +397,18 @@ function EnterpriseExpenses() {
           </table>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, expenseId: null, expense: null })}
+        onConfirm={confirmDelete}
+        title="Delete Expense"
+        message={`Are you sure you want to delete the expense "${deleteModal.expense?.description}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        type="danger"
+      />
     </div>
   )
 }

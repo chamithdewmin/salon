@@ -9,6 +9,10 @@ import {
 import { scheduleReminder, removeReminder, initializeReminderChecker } from '../services/appointmentReminderService'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
+import ConfirmationModal from './ConfirmationModal'
+import EmptyState from './EmptyState'
+import LoadingSpinner from './LoadingSpinner'
+import Pagination from './Pagination'
 import '../styles/AppointmentsEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -20,6 +24,9 @@ function EnterpriseAppointments() {
   const [filter, setFilter] = useState('all') // 'all', 'today', 'upcoming', 'completed'
   const [showForm, setShowForm] = useState(false)
   const [searchTriggered, setSearchTriggered] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, appointmentId: null, appointment: null })
+  const [formErrors, setFormErrors] = useState({})
   const [formData, setFormData] = useState({
     clientName: '',
     phone: '',
@@ -30,12 +37,21 @@ function EnterpriseAppointments() {
     status: 'pending',
   })
   const [editingId, setEditingId] = useState(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 10
 
   useEffect(() => {
+    setLoading(true)
     loadAppointments()
     // Initialize reminder checker on component mount
     initializeReminderChecker()
+    setTimeout(() => setLoading(false), 500) // Simulate loading
   }, [])
+
+  // Reset to page 1 when appointments list changes
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [appointments.length])
 
   const loadAppointments = () => {
     // Mock data
@@ -95,7 +111,14 @@ function EnterpriseAppointments() {
     setAppointments(mockAppointments)
   }
 
+  // Debounce search for better performance
+  const [searchDebounceTimer, setSearchDebounceTimer] = useState(null)
+
   const handleSearch = () => {
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer)
+    }
+    
     setSearchTriggered(true)
     playSoundIfEnabled('click')
     
@@ -143,8 +166,34 @@ function EnterpriseAppointments() {
     return badges[status] || 'badge-neutral'
   }
 
+  // Form validation
+  const validateForm = () => {
+    const errors = {}
+    if (!formData.clientName.trim()) {
+      errors.clientName = 'Client name is required'
+    }
+    if (!formData.phone.trim()) {
+      errors.phone = 'Phone number is required'
+    } else if (!/^0\d{9}$/.test(formData.phone.replace(/\s+/g, ''))) {
+      errors.phone = 'Please enter a valid phone number (e.g., 0771234567)'
+    }
+    if (!formData.service) {
+      errors.service = 'Service is required'
+    }
+    if (!formData.staff) {
+      errors.staff = 'Staff member is required'
+    }
+    setFormErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
+    
+    if (!validateForm()) {
+      error('Please fill in all required fields correctly')
+      return
+    }
     
     const isEditing = !!editingId
     const oldAppointment = isEditing ? appointments.find(a => a.id === editingId) : null
@@ -280,14 +329,22 @@ function EnterpriseAppointments() {
 
   const handleDelete = (id) => {
     const appointment = appointments.find(a => a.id === id)
-    if (window.confirm(`Are you sure you want to delete the appointment for ${appointment?.clientName}?`)) {
-      playSoundIfEnabled('delete')
-      setAppointments(appointments.filter(a => a.id !== id))
-      setAllAppointments(allAppointments.filter(a => a.id !== id))
-      // Remove scheduled reminder if exists
-      removeReminder(id)
-      success(`Appointment for ${appointment?.clientName} deleted successfully`)
-    }
+    setDeleteModal({
+      isOpen: true,
+      appointmentId: id,
+      appointment: appointment
+    })
+  }
+
+  const confirmDelete = () => {
+    const { appointmentId, appointment } = deleteModal
+    playSoundIfEnabled('delete')
+    setAppointments(appointments.filter(a => a.id !== appointmentId))
+    setAllAppointments(allAppointments.filter(a => a.id !== appointmentId))
+    // Remove scheduled reminder if exists
+    removeReminder(appointmentId)
+    success(`Appointment for ${appointment?.clientName} deleted successfully`)
+    setDeleteModal({ isOpen: false, appointmentId: null, appointment: null })
   }
 
   // Mock data for dropdowns
@@ -418,32 +475,54 @@ function EnterpriseAppointments() {
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">Service</label>
+                <label className="form-label">
+                  Service <span className="required-asterisk">*</span>
+                </label>
                 <select
-                  className="input"
+                  className={`input ${formErrors.service ? 'input-error' : ''}`}
                   value={formData.service}
-                  onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, service: e.target.value })
+                    if (formErrors.service) {
+                      setFormErrors({ ...formErrors, service: '' })
+                    }
+                  }}
+                  aria-invalid={!!formErrors.service}
+                  aria-describedby={formErrors.service ? 'service-error' : undefined}
                 >
                   <option value="">Select service</option>
                   {services.map(service => (
                     <option key={service} value={service}>{service}</option>
                   ))}
                 </select>
+                {formErrors.service && (
+                  <span id="service-error" className="form-error">{formErrors.service}</span>
+                )}
               </div>
               <div className="form-group">
-                <label className="form-label">Staff</label>
+                <label className="form-label">
+                  Staff <span className="required-asterisk">*</span>
+                </label>
                 <select
-                  className="input"
+                  className={`input ${formErrors.staff ? 'input-error' : ''}`}
                   value={formData.staff}
-                  onChange={(e) => setFormData({ ...formData, staff: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, staff: e.target.value })
+                    if (formErrors.staff) {
+                      setFormErrors({ ...formErrors, staff: '' })
+                    }
+                  }}
+                  aria-invalid={!!formErrors.staff}
+                  aria-describedby={formErrors.staff ? 'staff-error' : undefined}
                 >
                   <option value="">Select staff</option>
                   {staffMembers.map(staff => (
                     <option key={staff} value={staff}>{staff}</option>
                   ))}
                 </select>
+                {formErrors.staff && (
+                  <span id="staff-error" className="form-error">{formErrors.staff}</span>
+                )}
               </div>
               <div className="form-group">
                 <label className="form-label">Status</label>
@@ -474,26 +553,59 @@ function EnterpriseAppointments() {
       )}
 
       <div className="appointments-content">
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Appointments</h3>
-            <span className="card-subtitle">{appointments.length} total</span>
+        {loading ? (
+          <div className="card">
+            <div className="card-body" style={{ padding: 'var(--spacing-3xl)' }}>
+              <LoadingSpinner size="large" text="Loading appointments..." />
+            </div>
           </div>
-          <div className="card-body">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>Client</th>
-                  <th>Service</th>
-                  <th>Staff</th>
-                  <th>Contact</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {appointments.map(appointment => (
+        ) : appointments.length === 0 ? (
+          <EmptyState
+            icon="📅"
+            title={searchTriggered ? "No appointments found" : "No appointments yet"}
+            message={searchTriggered 
+              ? "Try adjusting your filters or date range to see more results."
+              : "Get started by creating your first appointment."
+            }
+            actionLabel="New Appointment"
+            onAction={() => {
+              setShowForm(true)
+              setFormData({
+                clientName: '',
+                phone: '',
+                date: new Date().toISOString().split('T')[0],
+                time: '10:00',
+                service: '',
+                staff: '',
+                status: 'pending',
+              })
+              setEditingId(null)
+            }}
+            type={searchTriggered ? 'search' : 'default'}
+          />
+        ) : (
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title">Appointments</h3>
+              <span className="card-subtitle">{appointments.length} {appointments.length === 1 ? 'appointment' : 'appointments'}</span>
+            </div>
+            <div className="card-body">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Client</th>
+                    <th>Service</th>
+                    <th>Staff</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {appointments
+                    .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                    .map(appointment => (
                   <tr key={appointment.id}>
                     <td>
                       <div className="time-cell">
@@ -528,6 +640,7 @@ function EnterpriseAppointments() {
                         <button 
                           className="btn-ghost btn-sm" 
                           title="Edit"
+                          aria-label={`Edit appointment for ${appointment.clientName}`}
                           onClick={() => handleEdit(appointment)}
                         >
                           <EditIcon size={16} />
@@ -535,6 +648,7 @@ function EnterpriseAppointments() {
                         <button 
                           className="btn-ghost btn-sm" 
                           title="Delete"
+                          aria-label={`Delete appointment for ${appointment.clientName}`}
                           onClick={() => handleDelete(appointment.id)}
                         >
                           <TrashIcon size={16} />
@@ -542,12 +656,34 @@ function EnterpriseAppointments() {
                       </div>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                  ))}
+                </tbody>
+              </table>
+              {appointments.length > itemsPerPage && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={Math.ceil(appointments.length / itemsPerPage)}
+                  onPageChange={setCurrentPage}
+                  itemsPerPage={itemsPerPage}
+                  totalItems={appointments.length}
+                />
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, appointmentId: null, appointment: null })}
+        onConfirm={confirmDelete}
+        title="Delete Appointment"
+        message={`Are you sure you want to delete the appointment for ${deleteModal.appointment?.clientName}? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        type="danger"
+      />
     </div>
   )
 }

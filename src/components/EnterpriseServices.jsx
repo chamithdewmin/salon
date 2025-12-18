@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { XIcon, EditIcon, TrashIcon, PlusIcon, SearchIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
+import ConfirmationModal from './ConfirmationModal'
+import EmptyState from './EmptyState'
+import LoadingSpinner from './LoadingSpinner'
 import '../styles/ServicesEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -11,11 +14,16 @@ function EnterpriseServices() {
   const [filteredServices, setFilteredServices] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, serviceId: null, service: null })
+  const [formErrors, setFormErrors] = useState({})
   const [formData, setFormData] = useState({ name: '', price: '', category: '' })
   const [editingId, setEditingId] = useState(null)
 
   useEffect(() => {
+    setLoading(true)
     loadServices()
+    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
@@ -48,10 +56,26 @@ function EnterpriseServices() {
     setFilteredServices(filtered)
   }
 
+  // Form validation
+  const validateForm = () => {
+    const errors = {}
+    if (!formData.name.trim()) {
+      errors.name = 'Service name is required'
+    }
+    if (!formData.price || Number(formData.price) <= 0) {
+      errors.price = 'Please enter a valid price (greater than 0)'
+    }
+    if (!formData.category) {
+      errors.category = 'Category is required'
+    }
+    setFormErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!formData.name || !formData.price || !formData.category) {
-      error('Please fill in all fields')
+    if (!validateForm()) {
+      error('Please fill in all required fields correctly')
       return
     }
     
@@ -79,11 +103,19 @@ function EnterpriseServices() {
 
   const handleDelete = (id) => {
     const service = services.find(s => s.id === id)
-    if (window.confirm(`Are you sure you want to delete "${service?.name}"?`)) {
-      playSoundIfEnabled('delete')
-      setServices(services.filter(s => s.id !== id))
-      success(`Service "${service?.name}" deleted successfully`)
-    }
+    setDeleteModal({
+      isOpen: true,
+      serviceId: id,
+      service: service
+    })
+  }
+
+  const confirmDelete = () => {
+    const { serviceId, service } = deleteModal
+    playSoundIfEnabled('delete')
+    setServices(services.filter(s => s.id !== serviceId))
+    success(`Service "${service?.name}" deleted successfully`)
+    setDeleteModal({ isOpen: false, serviceId: null, service: null })
   }
 
   return (
@@ -102,6 +134,17 @@ function EnterpriseServices() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              className="clear-search-btn"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              title="Clear search"
+            >
+              <XIcon size={16} />
+            </button>
+          )}
         </div>
         <button
           className="btn btn-primary"
@@ -136,32 +179,66 @@ function EnterpriseServices() {
           <form onSubmit={handleSubmit} className="card-body">
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label">Service Name</label>
+                <label className="form-label">
+                  Service Name <span className="required-asterisk">*</span>
+                </label>
                 <input
                   type="text"
-                  className="input"
+                  className={`input ${formErrors.name ? 'input-error' : ''}`}
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, name: e.target.value })
+                    if (formErrors.name) {
+                      setFormErrors({ ...formErrors, name: '' })
+                    }
+                  }}
+                  placeholder="Enter service name"
+                  aria-invalid={!!formErrors.name}
+                  aria-describedby={formErrors.name ? 'name-error' : undefined}
                 />
+                {formErrors.name && (
+                  <span id="name-error" className="form-error">{formErrors.name}</span>
+                )}
               </div>
               <div className="form-group">
-                <label className="form-label">Price (Rs.)</label>
+                <label className="form-label">
+                  Price (Rs.) <span className="required-asterisk">*</span>
+                </label>
                 <input
                   type="number"
-                  className="input"
+                  className={`input ${formErrors.price ? 'input-error' : ''}`}
                   value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, price: e.target.value })
+                    if (formErrors.price) {
+                      setFormErrors({ ...formErrors, price: '' })
+                    }
+                  }}
+                  placeholder="0"
+                  min="0"
+                  step="0.01"
+                  aria-invalid={!!formErrors.price}
+                  aria-describedby={formErrors.price ? 'price-error' : undefined}
                 />
+                {formErrors.price && (
+                  <span id="price-error" className="form-error">{formErrors.price}</span>
+                )}
               </div>
               <div className="form-group">
-                <label className="form-label">Category</label>
+                <label className="form-label">
+                  Category <span className="required-asterisk">*</span>
+                </label>
                 <select
-                  className="input"
+                  className={`input ${formErrors.category ? 'input-error' : ''}`}
                   value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, category: e.target.value })
+                    if (formErrors.category) {
+                      setFormErrors({ ...formErrors, category: '' })
+                    }
+                  }}
+                  aria-invalid={!!formErrors.category}
+                  aria-describedby={formErrors.category ? 'category-error' : undefined}
                 >
                   <option value="">Select category</option>
                   <option value="Hair">Hair</option>
@@ -169,6 +246,9 @@ function EnterpriseServices() {
                   <option value="Facial">Facial</option>
                   <option value="Spa">Spa</option>
                 </select>
+                {formErrors.category && (
+                  <span id="category-error" className="form-error">{formErrors.category}</span>
+                )}
               </div>
             </div>
             <div className="form-actions">
@@ -201,10 +281,30 @@ function EnterpriseServices() {
               </tr>
             </thead>
             <tbody>
-              {filteredServices.length === 0 ? (
+              {loading ? (
                 <tr>
-                  <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-secondary)' }}>
-                    {searchQuery ? 'No services found matching your search.' : 'No services found.'}
+                  <td colSpan="4" style={{ textAlign: 'center', padding: 'var(--spacing-3xl)' }}>
+                    <LoadingSpinner size="large" text="Loading services..." />
+                  </td>
+                </tr>
+              ) : filteredServices.length === 0 ? (
+                <tr>
+                  <td colSpan="4" style={{ padding: 0, border: 'none' }}>
+                    <EmptyState
+                      icon="✂️"
+                      title={searchQuery ? "No services found" : "No services yet"}
+                      message={searchQuery 
+                        ? `No services match "${searchQuery}". Try a different search term.`
+                        : "Get started by adding your first service."
+                      }
+                      actionLabel={searchQuery ? undefined : "Add Service"}
+                      onAction={searchQuery ? undefined : () => {
+                        setShowForm(true)
+                        setFormData({ name: '', price: '', category: '' })
+                        setEditingId(null)
+                      }}
+                      type={searchQuery ? 'search' : 'default'}
+                    />
                   </td>
                 </tr>
               ) : (
@@ -244,6 +344,18 @@ function EnterpriseServices() {
           </table>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, serviceId: null, service: null })}
+        onConfirm={confirmDelete}
+        title="Delete Service"
+        message={`Are you sure you want to delete service "${deleteModal.service?.name}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        type="danger"
+      />
     </div>
   )
 }

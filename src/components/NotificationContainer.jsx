@@ -15,6 +15,7 @@ function NotificationContainer({ notifications, removeNotification }) {
           message={notification.message}
           type={notification.type}
           duration={notification.duration}
+          action={notification.action}
           onClose={() => removeNotification && removeNotification(notification.id)}
         />
       ))}

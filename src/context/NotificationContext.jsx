@@ -16,7 +16,7 @@ export const NotificationProvider = ({ children }) => {
   const { notifications: notificationsEnabled } = useTheme()
   const [notifications, setNotifications] = useState([])
 
-  const showNotification = useCallback((message, type = 'info', duration = 2000) => {
+  const showNotification = useCallback((message, type = 'info', duration = 2000, action = null) => {
     // Only show notification if enabled in settings
     // Always allow error notifications for important feedback
     if (!notificationsEnabled && type !== 'error') {
@@ -24,7 +24,7 @@ export const NotificationProvider = ({ children }) => {
     }
 
     const id = Date.now() + Math.random()
-    const newNotification = { id, message, type, duration }
+    const newNotification = { id, message, type, duration, action }
     
     setNotifications((prev) => [...prev, newNotification])
     

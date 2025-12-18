@@ -199,6 +199,7 @@ function EnterprisePOS() {
               isProcessing
             }
             onClick={async () => {
+              // Validation
               if (selectedServices.length === 0) {
                 error('Please select at least one service')
                 return
@@ -211,6 +212,12 @@ function EnterprisePOS() {
 
               if (!customer.name || !customer.phone) {
                 error('Please fill in customer details')
+                return
+              }
+
+              // Phone validation
+              if (!/^0\d{9}$/.test(customer.phone.replace(/\s+/g, ''))) {
+                error('Please enter a valid phone number (e.g., 0771234567)')
                 return
               }
 

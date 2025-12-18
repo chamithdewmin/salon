@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { XIcon, SearchIcon, RefreshIcon, DownloadIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
+import ConfirmationModal from './ConfirmationModal'
+import EmptyState from './EmptyState'
+import LoadingSpinner from './LoadingSpinner'
 import '../styles/CustomersEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -16,6 +19,9 @@ function EnterpriseCustomers() {
   const [historyCustomer, setHistoryCustomer] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, customerId: null, customer: null })
+  const [formErrors, setFormErrors] = useState({})
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -23,12 +29,11 @@ function EnterpriseCustomers() {
   })
 
   useEffect(() => {
+    setLoading(true)
     loadCustomers()
+    setTimeout(() => setLoading(false), 500)
   }, [])
 
-  useEffect(() => {
-    filterCustomers()
-  }, [customers, searchQuery])
 
   const loadCustomers = () => {
     const customersData = [
@@ -70,6 +75,14 @@ function EnterpriseCustomers() {
     setCustomers(customersWithPoints)
   }
 
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      filterCustomers()
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery, customers])
+
   const filterCustomers = () => {
     if (!searchQuery.trim()) {
       setFilteredCustomers(customers)
@@ -84,8 +97,31 @@ function EnterpriseCustomers() {
     setFilteredCustomers(filtered)
   }
 
+  // Form validation
+  const validateForm = () => {
+    const errors = {}
+    if (!formData.name.trim()) {
+      errors.name = 'Name is required'
+    }
+    if (!formData.phone.trim()) {
+      errors.phone = 'Phone number is required'
+    } else if (!/^0\d{9}$/.test(formData.phone.replace(/\s+/g, ''))) {
+      errors.phone = 'Please enter a valid phone number (e.g., 0771234567)'
+    }
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = 'Please enter a valid email address'
+    }
+    setFormErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault()
+    
+    if (!validateForm()) {
+      error('Please fill in all required fields correctly')
+      return
+    }
     
     if (editingId) {
       // Update existing customer
@@ -131,14 +167,22 @@ function EnterpriseCustomers() {
 
   const handleDelete = (id) => {
     const customer = customers.find(c => c.id === id)
-    if (window.confirm(`Are you sure you want to delete customer "${customer?.name}"?`)) {
-      playSoundIfEnabled('delete')
-      setCustomers(customers.filter(c => c.id !== id))
-      if (selectedCustomer?.id === id) {
-        setSelectedCustomer(null)
-      }
-      success(`Customer "${customer?.name}" deleted successfully`)
+    setDeleteModal({
+      isOpen: true,
+      customerId: id,
+      customer: customer
+    })
+  }
+
+  const confirmDelete = () => {
+    const { customerId, customer } = deleteModal
+    playSoundIfEnabled('delete')
+    setCustomers(customers.filter(c => c.id !== customerId))
+    if (selectedCustomer?.id === customerId) {
+      setSelectedCustomer(null)
     }
+    success(`Customer "${customer?.name}" deleted successfully`)
+    setDeleteModal({ isOpen: false, customerId: null, customer: null })
   }
 
 
@@ -304,6 +348,17 @@ function EnterpriseCustomers() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              className="clear-search-btn"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              title="Clear search"
+            >
+              <XIcon size={16} />
+            </button>
+          )}
         </div>
         <div className="action-buttons-group">
           <button 

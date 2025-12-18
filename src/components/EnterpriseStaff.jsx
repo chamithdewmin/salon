@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { XIcon, PlusIcon, SearchIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
+import LoadingSpinner from './LoadingSpinner'
+import EmptyState from './EmptyState'
+import ConfirmationModal from './ConfirmationModal'
 import '../styles/StaffEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -11,6 +14,8 @@ function EnterpriseStaff() {
   const [filteredStaff, setFilteredStaff] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, staffId: null, staff: null })
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -22,7 +27,9 @@ function EnterpriseStaff() {
   const [editingId, setEditingId] = useState(null)
 
   useEffect(() => {
+    setLoading(true)
     loadStaff()
+    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
@@ -104,11 +111,19 @@ function EnterpriseStaff() {
 
   const handleDelete = (id) => {
     const member = staff.find(s => s.id === id)
-    if (window.confirm(`Are you sure you want to delete "${member?.name}"?`)) {
-      playSoundIfEnabled('delete')
-      setStaff(staff.filter(s => s.id !== id))
-      success(`Staff member "${member?.name}" deleted successfully`)
-    }
+    setDeleteModal({
+      isOpen: true,
+      staffId: id,
+      staff: member
+    })
+  }
+
+  const confirmDelete = () => {
+    const { staffId, staff: staffMember } = deleteModal
+    playSoundIfEnabled('delete')
+    setStaff(staff.filter(s => s.id !== staffId))
+    success(`Staff member "${staffMember?.name}" deleted successfully`)
+    setDeleteModal({ isOpen: false, staffId: null, staff: null })
   }
 
   return (
@@ -236,9 +251,27 @@ function EnterpriseStaff() {
       )}
 
       <div className="staff-grid">
-        {filteredStaff.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-secondary)', gridColumn: '1 / -1' }}>
-            {searchQuery ? 'No staff members found matching your search.' : 'No staff members found.'}
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: 'var(--spacing-3xl)', gridColumn: '1 / -1' }}>
+            <LoadingSpinner size="large" text="Loading staff members..." />
+          </div>
+        ) : filteredStaff.length === 0 ? (
+          <div style={{ gridColumn: '1 / -1' }}>
+            <EmptyState
+              icon="👥"
+              title={searchQuery ? "No staff members found" : "No staff members yet"}
+              message={searchQuery 
+                ? `No staff members match "${searchQuery}". Try a different search term.`
+                : "Get started by adding your first staff member."
+              }
+              actionLabel={searchQuery ? undefined : "Add Staff"}
+              onAction={searchQuery ? undefined : () => {
+                setShowForm(true)
+                setFormData({ name: '', phone: '', email: '', role: '', nic: '', address: '' })
+                setEditingId(null)
+              }}
+              type={searchQuery ? 'search' : 'default'}
+            />
           </div>
         ) : (
           filteredStaff.map(member => (
@@ -283,6 +316,18 @@ function EnterpriseStaff() {
         ))
         )}
       </div>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, staffId: null, staff: null })}
+        onConfirm={confirmDelete}
+        title="Delete Staff Member"
+        message={`Are you sure you want to delete staff member "${deleteModal.staff?.name}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        type="danger"
+      />
     </div>
   )
 }
