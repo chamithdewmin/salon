@@ -467,7 +467,7 @@ function Settings() {
             <div className="toggle-switch" onClick={() => {
               // Play sound before disabling if currently enabled
               if (settings.soundEnabled) {
-                playSoundIfEnabled('toggle')
+              playSoundIfEnabled('toggle')
               }
               const newValue = !settings.soundEnabled
               updateSetting('soundEnabled', newValue)
@@ -481,7 +481,7 @@ function Settings() {
                 onChange={() => {
                   // Play sound before disabling if currently enabled
                   if (settings.soundEnabled) {
-                    playSoundIfEnabled('toggle')
+                  playSoundIfEnabled('toggle')
                   }
                   const newValue = !settings.soundEnabled
                   updateSetting('soundEnabled', newValue)
@@ -626,7 +626,7 @@ function Settings() {
                   localStorage.removeItem('appSettings')
                   success('Settings reset. Page will reload...')
                   setTimeout(() => {
-                    window.location.reload()
+                  window.location.reload()
                   }, 1000)
                 }
               }}
@@ -726,8 +726,8 @@ function Settings() {
               >
                 {isResetting ? 'Deleting...' : 'Delete All Data'}
               </button>
-            </div>
-          </div>
+        </div>
+      </div>
         </div>
       )}
     </div>

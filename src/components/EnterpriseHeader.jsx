@@ -60,33 +60,33 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
 
       <div className="header-right">
         <Tooltip content="Notifications" position="bottom">
-          <button 
+        <button
             className="header-icon-btn"
             data-tour="notifications"
             aria-label="Notifications"
-          >
+        >
             <BellIcon size={18} />
-          </button>
+        </button>
         </Tooltip>
         <Tooltip content={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'} position="bottom">
-          <button 
-            className="header-icon-btn" 
-            data-tour="theme-toggle"
+        <button 
+          className="header-icon-btn" 
+          data-tour="theme-toggle"
             aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
-          </button>
+          onClick={toggleTheme}
+        >
+          {theme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+        </button>
         </Tooltip>
         <Tooltip content="Calendar" position="bottom">
-          <button 
-            className="header-icon-btn" 
-            data-tour="calendar"
+        <button 
+          className="header-icon-btn" 
+          data-tour="calendar"
             aria-label="Calendar"
-            onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-          >
-            <CalendarIcon size={18} />
-          </button>
+          onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+        >
+          <CalendarIcon size={18} />
+        </button>
         </Tooltip>
         <div className="user-profile" data-tour="user-profile">
           <div className="user-avatar">

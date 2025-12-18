@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -11,7 +11,21 @@ import StaffDashboard from './pages/StaffDashboard'
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth()
-  return isAuthenticated ? children : <Navigate to="/login" />
+  const [isChecking, setIsChecking] = useState(true)
+
+  useEffect(() => {
+    // Give auth context time to check localStorage
+    const timer = setTimeout(() => {
+      setIsChecking(false)
+    }, 100)
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (isChecking) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading...</div>
+  }
+
+  return isAuthenticated ? children : <Navigate to="/login" replace />
 }
 
 function AppRoutes() {

@@ -21,24 +21,48 @@ function EnterpriseServices() {
   const [editingId, setEditingId] = useState(null)
 
   useEffect(() => {
-    setLoading(true)
     loadServices()
-    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
     filterServices()
   }, [services, searchQuery])
 
-  const loadServices = () => {
-    const servicesData = [
-      { id: 1, name: 'Haircut', price: 500, category: 'Hair' },
-      { id: 2, name: 'Beard Trim', price: 300, category: 'Beard' },
-      { id: 3, name: 'Hair Wash', price: 200, category: 'Hair' },
-      { id: 4, name: 'Styling', price: 800, category: 'Hair' },
-      { id: 5, name: 'Facial', price: 1200, category: 'Facial' },
-    ]
-    setServices(servicesData)
+  const loadServices = async () => {
+    try {
+      setLoading(true)
+      const { servicesAPI } = await import('../services/api')
+      const response = await servicesAPI.getAll(searchQuery)
+      
+      console.log('Services API Response:', response)
+      
+      if (response && response.success) {
+        const data = response.data || []
+        console.log('Services Data:', data)
+        const servicesData = Array.isArray(data) ? data.map(s => ({
+          id: s.id,
+          name: s.name,
+          price: parseFloat(s.price),
+          category: s.category || '',
+        })) : []
+        console.log('Processed Services Data:', servicesData)
+        setServices(servicesData)
+      } else {
+        console.warn('Services API returned unsuccessful response:', response)
+        setServices([])
+      }
+    } catch (err) {
+      console.error('Error loading services:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load services: ' + (err.message || 'Unknown error'))
+      setServices([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   const filterServices = () => {
@@ -72,25 +96,46 @@ function EnterpriseServices() {
     return Object.keys(errors).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!validateForm()) {
       error('Please fill in all required fields correctly')
       return
     }
-    
-    if (editingId) {
-      playSoundIfEnabled('create')
-      setServices(services.map(s => s.id === editingId ? { ...s, ...formData, price: Number(formData.price) } : s))
-      success(`Service "${formData.name}" updated successfully`)
-    } else {
-      playSoundIfEnabled('create')
-      setServices([...services, { id: Date.now(), ...formData, price: Number(formData.price) }])
-      success(`Service "${formData.name}" added successfully`)
+
+    try {
+      const { servicesAPI } = await import('../services/api')
+      
+      if (editingId) {
+        const response = await servicesAPI.update(editingId, {
+          name: formData.name,
+          price: Number(formData.price),
+          category: formData.category,
+        })
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Service "${formData.name}" updated successfully`)
+          loadServices()
+        }
+      } else {
+        const response = await servicesAPI.add({
+          name: formData.name,
+          price: Number(formData.price),
+          category: formData.category,
+        })
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Service "${formData.name}" added successfully`)
+          loadServices()
+        }
+      }
+      setFormData({ name: '', price: '', category: '' })
+      setShowForm(false)
+      setEditingId(null)
+    } catch (err) {
+      console.error('Error saving service:', err)
+      error(err.message || 'Failed to save service. Please check console for details.')
     }
-    setFormData({ name: '', price: '', category: '' })
-    setShowForm(false)
-    setEditingId(null)
   }
 
   const handleEdit = (service) => {
@@ -110,12 +155,23 @@ function EnterpriseServices() {
     })
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const { serviceId, service } = deleteModal
-    playSoundIfEnabled('delete')
-    setServices(services.filter(s => s.id !== serviceId))
-    success(`Service "${service?.name}" deleted successfully`)
-    setDeleteModal({ isOpen: false, serviceId: null, service: null })
+    try {
+      playSoundIfEnabled('delete')
+      const { servicesAPI } = await import('../services/api')
+      const response = await servicesAPI.delete(serviceId)
+      
+      if (response.success) {
+        success(`Service "${service?.name}" deleted successfully`)
+        loadServices()
+      }
+    } catch (err) {
+      console.error('Error deleting service:', err)
+      error('Failed to delete service')
+    } finally {
+      setDeleteModal({ isOpen: false, serviceId: null, service: null })
+    }
   }
 
   return (

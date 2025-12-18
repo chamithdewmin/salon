@@ -22,27 +22,24 @@ function EnterpriseSMS() {
 
   const loadCustomers = async () => {
     try {
-      // TODO: Replace with actual API call
-      // const data = await customersAPI.getAll()
-      // setCustomers(data)
+      const { customersAPI } = await import('../services/api')
+      const response = await customersAPI.getAll()
       
-      // Mock data - showing all contacts
-      const mockCustomers = [
-        { id: 1, name: 'John Doe', phone: '0771234567' },
-        { id: 2, name: 'Jane Smith', phone: '0772345678' },
-        { id: 3, name: 'Bob Johnson', phone: '0773456789' },
-        { id: 4, name: 'Alice Brown', phone: '0774567890' },
-        { id: 5, name: 'Charlie Wilson', phone: '0775678901' },
-        { id: 6, name: 'David Lee', phone: '0776789012' },
-        { id: 7, name: 'Emma Davis', phone: '0777890123' },
-        { id: 8, name: 'Frank Miller', phone: '0778901234' },
-        { id: 9, name: 'Grace Taylor', phone: '0779012345' },
-        { id: 10, name: 'Henry White', phone: '0770123456' },
-      ]
-      setCustomers(mockCustomers)
+      if (response.success) {
+        const data = response.data || []
+        const customersData = Array.isArray(data) ? data.map(c => ({
+          id: c.id,
+          name: c.name,
+          phone: c.phone,
+        })) : []
+        setCustomers(customersData)
+      } else {
+        setCustomers([])
+      }
     } catch (err) {
       console.error('Error loading customers:', err)
       error('Error loading customers')
+      setCustomers([])
     }
   }
 

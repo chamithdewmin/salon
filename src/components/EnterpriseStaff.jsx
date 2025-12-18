@@ -27,41 +27,54 @@ function EnterpriseStaff() {
   const [editingId, setEditingId] = useState(null)
 
   useEffect(() => {
-    setLoading(true)
     loadStaff()
-    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
     filterStaff()
   }, [staff, searchQuery])
 
-  const loadStaff = () => {
-    const staffData = [
-      {
-        id: 1,
-        name: 'John Smith',
-        phone: '0771234567',
-        email: 'john@salon.com',
-        role: 'Senior Stylist',
-        nic: '123456789V',
-        address: 'Colombo',
-        commission: 50,
-        totalEarnings: 45000,
-      },
-      {
-        id: 2,
-        name: 'Jane Doe',
-        phone: '0772345678',
-        email: 'jane@salon.com',
-        role: 'Stylist',
-        nic: '234567890V',
-        address: 'Kandy',
-        commission: 40,
-        totalEarnings: 32000,
-      },
-    ]
-    setStaff(staffData)
+  const loadStaff = async () => {
+    try {
+      setLoading(true)
+      const { staffAPI } = await import('../services/api')
+      const response = await staffAPI.getAll(searchQuery)
+      
+      console.log('Staff API Response:', response)
+      
+      if (response && response.success) {
+        const data = response.data || []
+        console.log('Staff Data:', data)
+        const staffData = Array.isArray(data) ? data.map(s => ({
+          id: s.id,
+          name: s.name,
+          phone: s.phone,
+          email: s.email || '',
+          role: s.role || '',
+          nic: s.nic || '',
+          address: s.address || '',
+          commission: parseFloat(s.commission || 0),
+          totalEarnings: parseFloat(s.total_earnings || 0),
+          isActive: s.is_active !== undefined ? s.is_active : true,
+        })) : []
+        console.log('Processed Staff Data:', staffData)
+        setStaff(staffData)
+      } else {
+        console.warn('Staff API returned unsuccessful response:', response)
+        setStaff([])
+      }
+    } catch (err) {
+      console.error('Error loading staff:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load staff: ' + (err.message || 'Unknown error'))
+      setStaff([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   const filterStaff = () => {
@@ -80,25 +93,38 @@ function EnterpriseStaff() {
     setFilteredStaff(filtered)
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!formData.name || !formData.phone || !formData.role) {
-      error('Please fill in required fields (Name, Phone, Role)')
+    if (!formData.name || !formData.phone) {
+      error('Please fill in required fields (Name, Phone)')
       return
     }
-    
-    if (editingId) {
-      playSoundIfEnabled('create')
-      setStaff(staff.map(s => s.id === editingId ? { ...s, ...formData } : s))
-      success(`Staff member "${formData.name}" updated successfully`)
-    } else {
-      playSoundIfEnabled('create')
-      setStaff([...staff, { id: Date.now(), ...formData, commission: 0, totalEarnings: 0 }])
-      success(`Staff member "${formData.name}" added successfully`)
+
+    try {
+      const { staffAPI } = await import('../services/api')
+      
+      if (editingId) {
+        const response = await staffAPI.update(editingId, formData)
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Staff member "${formData.name}" updated successfully`)
+          loadStaff()
+        }
+      } else {
+        const response = await staffAPI.add(formData)
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Staff member "${formData.name}" added successfully`)
+          loadStaff()
+        }
+      }
+      setFormData({ name: '', phone: '', email: '', role: '', nic: '', address: '' })
+      setShowForm(false)
+      setEditingId(null)
+    } catch (err) {
+      console.error('Error saving staff:', err)
+      error(err.message || 'Failed to save staff member. Please check console for details.')
     }
-    setFormData({ name: '', phone: '', email: '', role: '', nic: '', address: '' })
-    setShowForm(false)
-    setEditingId(null)
   }
 
   const handleEdit = (member) => {
@@ -118,12 +144,23 @@ function EnterpriseStaff() {
     })
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const { staffId, staff: staffMember } = deleteModal
-    playSoundIfEnabled('delete')
-    setStaff(staff.filter(s => s.id !== staffId))
-    success(`Staff member "${staffMember?.name}" deleted successfully`)
-    setDeleteModal({ isOpen: false, staffId: null, staff: null })
+    try {
+      playSoundIfEnabled('delete')
+      const { staffAPI } = await import('../services/api')
+      const response = await staffAPI.delete(staffId)
+      
+      if (response.success) {
+        success(`Staff member "${staffMember?.name}" deleted successfully`)
+        loadStaff()
+      }
+    } catch (err) {
+      console.error('Error deleting staff:', err)
+      error('Failed to delete staff member')
+    } finally {
+      setDeleteModal({ isOpen: false, staffId: null, staff: null })
+    }
   }
 
   return (

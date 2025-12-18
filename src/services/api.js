@@ -1,8 +1,5 @@
-// API Service Layer
-// Note: This is a placeholder for actual backend API calls
-// In production, replace these with actual API endpoints
-
-const API_BASE_URL = 'http://localhost:8080/api' // Adjust to your backend URL
+// API Service Layer - Connected to PHP Backend
+const API_BASE_URL = 'https://magical.logozodev.com/backend/api'
 
 // Helper function for API calls
 async function apiCall(endpoint, options = {}) {
@@ -12,123 +9,248 @@ async function apiCall(endpoint, options = {}) {
         'Content-Type': 'application/json',
         ...options.headers,
       },
+      credentials: 'include', // Include cookies for session
       ...options,
     })
     
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`)
+    // Always get text first to check content type
+    const text = await response.text()
+    const contentType = response.headers.get('content-type') || ''
+    let data
+    
+    // Check if response is JSON
+    if (contentType.includes('application/json') || text.trim().startsWith('{') || text.trim().startsWith('[')) {
+      try {
+        data = JSON.parse(text)
+      } catch (jsonError) {
+        // Response claims to be JSON but isn't valid JSON
+        console.error('Invalid JSON response:', {
+          status: response.status,
+          url: `${API_BASE_URL}${endpoint}`,
+          contentType: contentType,
+          responseText: text.substring(0, 1000),
+          jsonError: jsonError.message
+        })
+        throw new Error(`Invalid JSON response: ${jsonError.message}`)
+      }
+    } else {
+      // Non-JSON response - log and extract error
+      console.error('Non-JSON response:', {
+        status: response.status,
+        statusText: response.statusText,
+        contentType: contentType,
+        url: `${API_BASE_URL}${endpoint}`,
+        responseLength: text.length,
+        responseText: text.substring(0, 1000) // First 1000 chars
+      })
+      
+      // Try to extract error message from HTML if it's a PHP error
+      let errorMessage = `Server returned non-JSON response (${response.status})`
+      
+      // Check for common PHP errors
+      if (text.includes('Fatal error') || text.includes('Parse error')) {
+        const errorMatch = text.match(/(Fatal error|Parse error)[^<]*/i)
+        if (errorMatch) {
+          errorMessage = `PHP Fatal Error: ${errorMatch[0].substring(0, 200)}`
+        }
+      } else if (text.includes('Warning') || text.includes('Notice')) {
+        const errorMatch = text.match(/(Warning|Notice)[^<]*/i)
+        if (errorMatch) {
+          errorMessage = `PHP Warning: ${errorMatch[0].substring(0, 200)}`
+        }
+      } else if (text.includes('headers already sent')) {
+        errorMessage = `PHP Error: Headers already sent. Check for whitespace/BOM before <?php`
+      } else if (text.trim().length === 0) {
+        errorMessage = `Server returned empty response (${response.status})`
+      } else if (text.includes('<html') || text.includes('<!DOCTYPE')) {
+        errorMessage = `Server returned HTML instead of JSON. Check server logs.`
+      } else {
+        errorMessage = `Server returned non-JSON response. First 200 chars: ${text.substring(0, 200)}`
+      }
+      
+      throw new Error(errorMessage)
     }
     
-    return await response.json()
+    if (!response.ok) {
+      // Handle authentication errors
+      if (response.status === 401) {
+        // Clear auth and redirect to login
+        localStorage.removeItem('auth')
+        window.location.href = '/login'
+        throw new Error('Session expired. Please login again.')
+      }
+      throw new Error(data?.message || `API Error: ${response.statusText}`)
+    }
+    
+    return data
   } catch (error) {
-    console.error('API Call Error:', error)
-    throw error
+    // Re-throw if it's already our formatted error
+    if (error.message && (error.message.includes('Server returned') || error.message.includes('Invalid JSON'))) {
+      throw error
+    }
+    
+    // Network or other errors
+    console.error('API Call Error:', {
+      endpoint,
+      error: error.message,
+      stack: error.stack
+    })
+    throw new Error(error.message || 'Network error occurred')
   }
 }
 
 // Services API
 export const servicesAPI = {
-  getAll: () => apiCall('/services'),
-  add: (service) => apiCall('/services', {
+  getAll: (search = '', category = '') => {
+    const params = new URLSearchParams()
+    if (search) params.append('search', search)
+    if (category) params.append('category', category)
+    const queryString = params.toString()
+    const url = queryString ? `/services.php?${queryString}` : '/services.php'
+    return apiCall(url)
+  },
+  add: (service) => apiCall('/services.php', {
     method: 'POST',
     body: JSON.stringify(service),
   }),
-  delete: (id) => apiCall(`/services/${id}`, { method: 'DELETE' }),
+  update: (id, service) => apiCall(`/services.php?id=${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(service),
+  }),
+  delete: (id) => apiCall(`/services.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Staff API
 export const staffAPI = {
-  getAll: () => apiCall('/staff'),
-  add: (staff) => apiCall('/staff', {
+  getAll: (search = '') => {
+    const params = new URLSearchParams()
+    if (search) params.append('search', search)
+    const queryString = params.toString()
+    const url = queryString ? `/staff.php?${queryString}` : '/staff.php'
+    return apiCall(url)
+  },
+  add: (staff) => apiCall('/staff.php', {
     method: 'POST',
     body: JSON.stringify(staff),
   }),
-  update: (id, staff) => apiCall(`/staff/${id}`, {
+  update: (id, staff) => apiCall(`/staff.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(staff),
   }),
-  delete: (id) => apiCall(`/staff/${id}`, { method: 'DELETE' }),
+  delete: (id) => apiCall(`/staff.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Customers API
 export const customersAPI = {
-  getAll: () => apiCall('/customers'),
-  add: (customer) => apiCall('/customers', {
+  getAll: (search = '') => {
+    const params = new URLSearchParams()
+    if (search) params.append('search', search)
+    const queryString = params.toString()
+    const url = queryString ? `/customers.php?${queryString}` : '/customers.php'
+    return apiCall(url)
+  },
+  getById: (id) => apiCall(`/customers.php?id=${id}`),
+  add: (customer) => apiCall('/customers.php', {
     method: 'POST',
     body: JSON.stringify(customer),
   }),
-  update: (id, customer) => apiCall(`/customers/${id}`, {
+  update: (id, customer) => apiCall(`/customers.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(customer),
   }),
+  delete: (id) => apiCall(`/customers.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Appointments API
 export const appointmentsAPI = {
-  getAll: () => apiCall('/appointments'),
-  add: (appointment) => apiCall('/appointments', {
+  getAll: (date = null, filter = 'all', status = null) => {
+    const params = new URLSearchParams()
+    if (date) params.append('date', date)
+    if (filter) params.append('filter', filter)
+    if (status) params.append('status', status)
+    const queryString = params.toString()
+    const url = queryString ? `/appointments.php?${queryString}` : '/appointments.php'
+    return apiCall(url)
+  },
+  add: (appointment) => apiCall('/appointments.php', {
     method: 'POST',
     body: JSON.stringify(appointment),
   }),
-  update: (id, appointment) => apiCall(`/appointments/${id}`, {
+  update: (id, appointment) => apiCall(`/appointments.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(appointment),
   }),
-  delete: (id) => apiCall(`/appointments/${id}`, { method: 'DELETE' }),
-}
-
-// Sales/Payments API
-export const salesAPI = {
-  add: (sale) => apiCall('/sales', {
-    method: 'POST',
-    body: JSON.stringify(sale),
-  }),
-  getAll: () => apiCall('/sales'),
+  delete: (id) => apiCall(`/appointments.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Expenses API
 export const expensesAPI = {
-  getAll: () => apiCall('/expenses'),
-  add: (expense) => apiCall('/expenses', {
+  getAll: (search = '', category = '') => {
+    const params = new URLSearchParams()
+    if (search) params.append('search', search)
+    if (category) params.append('category', category)
+    const queryString = params.toString()
+    const url = queryString ? `/expenses.php?${queryString}` : '/expenses.php'
+    return apiCall(url)
+  },
+  add: (expense) => apiCall('/expenses.php', {
     method: 'POST',
     body: JSON.stringify(expense),
   }),
+  update: (id, expense) => apiCall(`/expenses.php?id=${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(expense),
+  }),
+  delete: (id) => apiCall(`/expenses.php?id=${id}`, { method: 'DELETE' }),
 }
 
-// Income API
-export const incomeAPI = {
-  getAll: () => apiCall('/income'),
-}
-
-// Reports API
-export const reportsAPI = {
-  getSalesReport: (startDate, endDate) => 
-    apiCall(`/reports/sales?startDate=${startDate}&endDate=${endDate}`),
-  getIncomeReport: (startDate, endDate) => 
-    apiCall(`/reports/income?startDate=${startDate}&endDate=${endDate}`),
-  getExpenseReport: (startDate, endDate) => 
-    apiCall(`/reports/expenses?startDate=${startDate}&endDate=${endDate}`),
-}
-
-// SMS API
-export const smsAPI = {
-  send: (phone, message) => apiCall('/sms/send', {
+// Transactions API
+export const transactionsAPI = {
+  getAll: (type = '', startDate = null, endDate = null, search = '') => {
+    const params = new URLSearchParams()
+    if (type) params.append('type', type)
+    if (startDate) params.append('start_date', startDate)
+    if (endDate) params.append('end_date', endDate)
+    if (search) params.append('search', search)
+    const queryString = params.toString()
+    const url = queryString ? `/transactions.php?${queryString}` : '/transactions.php'
+    return apiCall(url)
+  },
+  add: (transaction) => apiCall('/transactions.php', {
     method: 'POST',
-    body: JSON.stringify({ phone, message }),
+    body: JSON.stringify(transaction),
+  }),
+  update: (id, transaction) => apiCall(`/transactions.php?id=${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(transaction),
+  }),
+  delete: (id) => apiCall(`/transactions.php?id=${id}`, { method: 'DELETE' }),
+}
+
+// Dashboard API
+export const dashboardAPI = {
+  getStats: () => apiCall('/dashboard.php'),
+}
+
+// Settings API
+export const settingsAPI = {
+  getAll: () => apiCall('/settings.php'),
+  get: (key) => apiCall(`/settings.php?key=${key}`),
+  update: (settings) => apiCall('/settings.php', {
+    method: 'POST',
+    body: JSON.stringify(settings),
   }),
 }
 
-// Mock data for development (remove when backend is ready)
-export const mockData = {
-  services: [
-    { id: 1, name: 'Haircut', price: 500 },
-    { id: 2, name: 'Beard Trim', price: 300 },
-    { id: 3, name: 'Hair Wash', price: 200 },
-  ],
-  staff: [
-    { id: 1, name: 'John Doe', phone: '0771234567', nic: '123456789V', address: 'Colombo' },
-  ],
-  customers: [],
-  appointments: [],
+// Auth API
+export const authAPI = {
+  login: (username, password) => apiCall('/auth.php?action=login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  }),
+  logout: () => apiCall('/auth.php?action=logout', {
+    method: 'POST',
+  }),
+  verify: () => apiCall('/auth.php?action=verify'),
 }
 

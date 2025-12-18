@@ -41,11 +41,9 @@ function EnterpriseAppointments() {
   const itemsPerPage = 10
 
   useEffect(() => {
-    setLoading(true)
     loadAppointments()
     // Initialize reminder checker on component mount
     initializeReminderChecker()
-    setTimeout(() => setLoading(false), 500) // Simulate loading
   }, [])
 
   // Reset to page 1 when appointments list changes
@@ -53,105 +51,91 @@ function EnterpriseAppointments() {
     setCurrentPage(1)
   }, [appointments.length])
 
-  const loadAppointments = () => {
-    // Mock data
-    const mockAppointments = [
-      {
-        id: 1,
-        clientName: 'John Doe',
-        phone: '0771234567',
-        date: '2024-07-15',
-        time: '10:00',
-        service: 'Haircut',
-        staff: 'John Smith',
-        status: 'confirmed',
-      },
-      {
-        id: 2,
-        clientName: 'Jane Smith',
-        phone: '0772345678',
-        date: '2024-07-15',
-        time: '11:30',
-        service: 'Beard Trim',
-        staff: 'Jane Doe',
-        status: 'pending',
-      },
-      {
-        id: 3,
-        clientName: 'Bob Johnson',
-        phone: '0773456789',
-        date: '2024-07-15',
-        time: '14:00',
-        service: 'Styling',
-        staff: 'John Smith',
-        status: 'confirmed',
-      },
-      {
-        id: 4,
-        clientName: 'Alice Brown',
-        phone: '0774567890',
-        date: '2024-12-18',
-        time: '09:00',
-        service: 'Haircut',
-        staff: 'John Smith',
-        status: 'pending',
-      },
-      {
-        id: 5,
-        clientName: 'Charlie Wilson',
-        phone: '0775678901',
-        date: '2024-12-19',
-        time: '15:30',
-        service: 'Beard Trim',
-        staff: 'Jane Doe',
-        status: 'confirmed',
-      },
-    ]
-    setAllAppointments(mockAppointments)
-    setAppointments(mockAppointments)
+  const loadAppointments = async () => {
+    try {
+      setLoading(true)
+      const { appointmentsAPI } = await import('../services/api')
+      const response = await appointmentsAPI.getAll(selectedDate, filter)
+      
+      console.log('Appointments API Response:', response)
+      
+      if (response && response.success) {
+        const data = response.data || []
+        console.log('Appointments Data:', data)
+        const appointmentsData = Array.isArray(data) ? data.map(apt => ({
+          id: apt.id,
+          clientName: apt.customer_name || apt.customer_full_name || apt.clientName,
+          phone: apt.phone || apt.customer_phone_number || apt.customer_phone,
+          date: apt.date,
+          time: apt.time,
+          service: apt.service_name || apt.service_full_name || apt.service,
+          staff: apt.staff_name || apt.staff_full_name || apt.staff,
+          status: apt.status,
+          notes: apt.notes || '',
+        })) : []
+        console.log('Processed Appointments Data:', appointmentsData)
+        setAllAppointments(appointmentsData)
+        setAppointments(appointmentsData)
+      } else {
+        console.warn('Appointments API returned unsuccessful response:', response)
+        setAllAppointments([])
+        setAppointments([])
+      }
+    } catch (err) {
+      console.error('Error loading appointments:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load appointments: ' + (err.message || 'Unknown error'))
+      setAllAppointments([])
+      setAppointments([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   // Debounce search for better performance
   const [searchDebounceTimer, setSearchDebounceTimer] = useState(null)
 
-  const handleSearch = () => {
-    if (searchDebounceTimer) {
-      clearTimeout(searchDebounceTimer)
-    }
-    
-    setSearchTriggered(true)
-    playSoundIfEnabled('click')
-    
-    let filtered = [...allAppointments]
-    
-    // Filter by appointment type
-    if (filter !== 'all') {
-      const today = new Date().toISOString().split('T')[0]
-      filtered = filtered.filter(apt => {
-        switch (filter) {
-          case 'today':
-            return apt.date === today
-          case 'upcoming':
-            return apt.date >= today && (apt.status === 'pending' || apt.status === 'confirmed')
-          case 'completed':
-            return apt.status === 'completed'
-          default:
-            return true
+  const handleSearch = async () => {
+    try {
+      setSearchTriggered(true)
+      playSoundIfEnabled('click')
+      setLoading(true)
+      
+      const { appointmentsAPI } = await import('../services/api')
+      const response = await appointmentsAPI.getAll(selectedDate, filter)
+      
+      if (response.success) {
+        const data = response.data || []
+        const appointmentsData = Array.isArray(data) ? data.map(apt => ({
+          id: apt.id,
+          clientName: apt.customer_name || apt.customer_full_name || apt.clientName,
+          phone: apt.phone || apt.customer_phone_number || apt.customer_phone,
+          date: apt.date,
+          time: apt.time,
+          service: apt.service_name || apt.service_full_name || apt.service,
+          staff: apt.staff_name || apt.staff_full_name || apt.staff,
+          status: apt.status,
+          notes: apt.notes || '',
+        })) : []
+        setAppointments(appointmentsData)
+        
+        if (appointmentsData.length === 0) {
+          info('No appointments found matching your search criteria')
+        } else {
+          success(`Found ${appointmentsData.length} appointment(s)`)
         }
-      })
-    }
-    
-    // Filter by selected date
-    if (selectedDate) {
-      filtered = filtered.filter(apt => apt.date === selectedDate)
-    }
-    
-    setAppointments(filtered)
-    
-    if (filtered.length === 0) {
-      info('No appointments found matching your search criteria')
-    } else {
-      success(`Found ${filtered.length} appointment(s)`)
+      } else {
+        setAppointments([])
+      }
+    } catch (err) {
+      console.error('Error searching appointments:', err)
+      error('Failed to search appointments')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -195,52 +179,36 @@ function EnterpriseAppointments() {
       return
     }
     
-    const isEditing = !!editingId
-    const oldAppointment = isEditing ? appointments.find(a => a.id === editingId) : null
-    const statusChanged = isEditing && oldAppointment && oldAppointment.status !== formData.status
-    
-    let appointmentId
-    if (isEditing) {
-      appointmentId = editingId
-      const updatedAppointments = appointments.map(a => a.id === editingId ? { ...a, ...formData } : a)
-      const updatedAllAppointments = allAppointments.map(a => a.id === editingId ? { ...a, ...formData } : a)
-      setAppointments(updatedAppointments)
-      setAllAppointments(updatedAllAppointments)
-    } else {
-      appointmentId = Date.now()
-      const newAppointment = { id: appointmentId, ...formData }
-      setAppointments([...appointments, newAppointment])
-      setAllAppointments([...allAppointments, newAppointment])
-    }
-    
-    // Schedule reminder for confirmed appointments (2 hours before)
-    if (formData.status === 'confirmed' && formData.phone && formData.date && formData.time) {
-      const appointmentDateTime = new Date(`${formData.date}T${formData.time}`)
-      const reminderDateTime = new Date(appointmentDateTime.getTime() - 2 * 60 * 60 * 1000) // 2 hours before
+    try {
+      const { appointmentsAPI } = await import('../services/api')
+      const isEditing = !!editingId
+      let response
+      let appointmentId
       
-      // Only schedule if reminder time is in the future and appointment is today or future
-      if (reminderDateTime > new Date() && appointmentDateTime >= new Date()) {
-        scheduleReminder({
-          id: appointmentId,
-          clientName: formData.clientName,
-          phone: formData.phone,
-          date: formData.date,
-          time: formData.time,
-          service: formData.service,
-        })
+      if (isEditing) {
+        response = await appointmentsAPI.update(editingId, formData)
+        if (response.success) {
+          appointmentId = editingId
+        } else {
+          error('Failed to update appointment')
+          return
+        }
+      } else {
+        response = await appointmentsAPI.add(formData)
+        if (response.success) {
+          appointmentId = response.id
+        } else {
+          error('Failed to create appointment')
+          return
+        }
       }
-    } else if (isEditing && oldAppointment) {
-      // If status changed from confirmed to something else, remove reminder
-      if (oldAppointment.status === 'confirmed' && formData.status !== 'confirmed') {
-        removeReminder(appointmentId)
-      }
-      // If date or time changed, reschedule reminder if status is still confirmed
-      else if (formData.status === 'confirmed' && 
-               (oldAppointment.date !== formData.date || oldAppointment.time !== formData.time)) {
-        // Remove old reminder and schedule new one
-        removeReminder(appointmentId)
+      
+      // Schedule reminder for confirmed appointments (2 hours before)
+      if (formData.status === 'confirmed' && formData.phone && formData.date && formData.time) {
         const appointmentDateTime = new Date(`${formData.date}T${formData.time}`)
-        const reminderDateTime = new Date(appointmentDateTime.getTime() - 2 * 60 * 60 * 1000)
+        const reminderDateTime = new Date(appointmentDateTime.getTime() - 2 * 60 * 60 * 1000) // 2 hours before
+        
+        // Only schedule if reminder time is in the future and appointment is today or future
         if (reminderDateTime > new Date() && appointmentDateTime >= new Date()) {
           scheduleReminder({
             id: appointmentId,
@@ -251,74 +219,94 @@ function EnterpriseAppointments() {
             service: formData.service,
           })
         }
-      }
-    }
-    
-    // Send SMS based on status
-    // Send SMS for: confirmed, cancelled, or updated
-    // Don't send SMS for: pending or completed
-    // For "updated" status: always send SMS when selected
-    // For "confirmed" or "cancelled": send SMS if new appointment or status changed to that
-    const isUpdateStatus = formData.status === 'updated'
-    const isConfirmOrCancel = formData.status === 'confirmed' || formData.status === 'cancelled'
-    const shouldSendSMS = (isUpdateStatus || (isConfirmOrCancel && (!isEditing || statusChanged)))
-    
-    if (shouldSendSMS && formData.phone) {
-      try {
-        let message = ''
-        if (formData.status === 'confirmed') {
-          message = generateConfirmationMessage(
-            formData.clientName,
-            formData.date,
-            formData.time,
-            formData.service
-          )
-        } else if (formData.status === 'cancelled') {
-          message = generateCancellationMessage(
-            formData.clientName,
-            formData.date,
-            formData.time
-          )
-        } else if (formData.status === 'updated') {
-          message = generateUpdateMessage(
-            formData.clientName,
-            formData.date,
-            formData.time,
-            formData.service
-          )
+      } else if (isEditing && oldAppointment) {
+        // If status changed from confirmed to something else, remove reminder
+        if (oldAppointment.status === 'confirmed' && formData.status !== 'confirmed') {
+          removeReminder(appointmentId)
         }
-        
-        if (message) {
-          const smsSuccess = await sendSms(formData.phone, message)
-          if (smsSuccess) {
-            playSoundIfEnabled('create')
-            success(`Appointment ${isEditing ? 'updated' : 'created'} and SMS sent successfully!`)
-          } else {
-            playSoundIfEnabled('create')
-            warning(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
+        // If date or time changed, reschedule reminder if status is still confirmed
+        else if (formData.status === 'confirmed' && 
+                 (oldAppointment.date !== formData.date || oldAppointment.time !== formData.time)) {
+          // Remove old reminder and schedule new one
+          removeReminder(appointmentId)
+          const appointmentDateTime = new Date(`${formData.date}T${formData.time}`)
+          const reminderDateTime = new Date(appointmentDateTime.getTime() - 2 * 60 * 60 * 1000)
+          if (reminderDateTime > new Date() && appointmentDateTime >= new Date()) {
+            scheduleReminder({
+              id: appointmentId,
+              clientName: formData.clientName,
+              phone: formData.phone,
+              date: formData.date,
+              time: formData.time,
+              service: formData.service,
+            })
           }
         }
-      } catch (err) {
-        console.error('Error sending SMS:', err)
-        playSoundIfEnabled('create')
-        warning(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
       }
-    } else {
-      playSoundIfEnabled('create')
-      success(`Appointment ${isEditing ? 'updated' : 'created'} successfully!`)
+      
+      // Send SMS based on status
+      const isUpdateStatus = formData.status === 'updated'
+      const isConfirmOrCancel = formData.status === 'confirmed' || formData.status === 'cancelled'
+      const shouldSendSMS = (isUpdateStatus || (isConfirmOrCancel && (!isEditing || statusChanged)))
+      
+      if (shouldSendSMS && formData.phone) {
+        try {
+          let message = ''
+          if (formData.status === 'confirmed') {
+            message = generateConfirmationMessage(
+              formData.clientName,
+              formData.date,
+              formData.time,
+              formData.service
+            )
+          } else if (formData.status === 'cancelled') {
+            message = generateCancellationMessage(
+              formData.clientName,
+              formData.date,
+              formData.time
+            )
+          } else if (formData.status === 'updated') {
+            message = generateUpdateMessage(
+              formData.clientName,
+              formData.date,
+              formData.time,
+              formData.service
+            )
+          }
+          
+          if (message) {
+            const smsSuccess = await sendSms(formData.phone, message)
+            if (smsSuccess) {
+              success(`Appointment ${isEditing ? 'updated' : 'created'} and SMS sent successfully!`)
+            } else {
+              warning(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
+            }
+          }
+        } catch (err) {
+          console.error('Error sending SMS:', err)
+          warning(`Appointment ${isEditing ? 'updated' : 'created'} but SMS failed to send.`)
+        }
+      }
+      
+      setFormData({
+        clientName: '',
+        phone: '',
+        date: new Date().toISOString().split('T')[0],
+        time: '10:00',
+        service: '',
+        staff: '',
+        status: 'pending',
+      })
+      setFormErrors({})
+      
+      if (!shouldSendSMS) {
+        playSoundIfEnabled('create')
+        success(`Appointment ${isEditing ? 'updated' : 'created'} successfully!`)
+      }
+    } catch (err) {
+      console.error('Error saving appointment:', err)
+      error(err.message || 'Failed to save appointment. Please check console for details.')
     }
-    
-    setFormData({
-      clientName: '',
-      phone: '',
-      date: new Date().toISOString().split('T')[0],
-      time: '10:00',
-      service: '',
-      staff: '',
-      status: 'pending',
-    })
-    setShowForm(false)
-    setEditingId(null)
   }
 
   const handleEdit = (appointment) => {
@@ -336,20 +324,58 @@ function EnterpriseAppointments() {
     })
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const { appointmentId, appointment } = deleteModal
-    playSoundIfEnabled('delete')
-    setAppointments(appointments.filter(a => a.id !== appointmentId))
-    setAllAppointments(allAppointments.filter(a => a.id !== appointmentId))
-    // Remove scheduled reminder if exists
-    removeReminder(appointmentId)
-    success(`Appointment for ${appointment?.clientName} deleted successfully`)
-    setDeleteModal({ isOpen: false, appointmentId: null, appointment: null })
+    try {
+      playSoundIfEnabled('delete')
+      const { appointmentsAPI } = await import('../services/api')
+      const response = await appointmentsAPI.delete(appointmentId)
+      
+      if (response.success) {
+        // Remove scheduled reminder if exists
+        removeReminder(appointmentId)
+        success(`Appointment for ${appointment?.clientName} deleted successfully`)
+        loadAppointments()
+      }
+    } catch (err) {
+      console.error('Error deleting appointment:', err)
+      error('Failed to delete appointment')
+    } finally {
+      setDeleteModal({ isOpen: false, appointmentId: null, appointment: null })
+    }
   }
 
-  // Mock data for dropdowns
-  const services = ['Haircut', 'Beard Trim', 'Styling', 'Hair Wash', 'Facial']
-  const staffMembers = ['John Smith', 'Jane Doe', 'Bob Johnson']
+  // Fetch services and staff for dropdowns
+  const [services, setServices] = useState([])
+  const [staffMembers, setStaffMembers] = useState([])
+
+  useEffect(() => {
+    const loadDropdownData = async () => {
+      try {
+        const { servicesAPI, staffAPI } = await import('../services/api')
+        const [servicesRes, staffRes] = await Promise.all([
+          servicesAPI.getAll(),
+          staffAPI.getAll()
+        ])
+        
+        if (servicesRes.success && servicesRes.data) {
+          const servicesData = Array.isArray(servicesRes.data) ? servicesRes.data : []
+          setServices(servicesData.map(s => s.name))
+        } else {
+          setServices([])
+        }
+        if (staffRes.success && staffRes.data) {
+          const staffData = Array.isArray(staffRes.data) ? staffRes.data : []
+          setStaffMembers(staffData.map(s => s.name))
+        } else {
+          setStaffMembers([])
+        }
+      } catch (err) {
+        console.error('Error loading dropdown data:', err)
+      }
+    }
+    loadDropdownData()
+  }, [])
 
   return (
     <div className="appointments-enterprise">

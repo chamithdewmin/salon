@@ -27,131 +27,55 @@ function EnterpriseTransactions() {
   const [editFormData, setEditFormData] = useState(null)
 
   useEffect(() => {
-    setLoading(true)
     loadTransactions()
-    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
     applyFilters()
   }, [transactions, startDate, endDate, staffName, customerName, customerPhone, transactionType, searchQuery])
 
-  const loadTransactions = () => {
-    // Mock transaction data - combining sales (income) and expenses
-    const mockTransactions = [
-      // Income transactions (sales)
-      {
-        id: 1,
-        type: 'income',
-        date: '2024-07-15',
-        time: '10:30 AM',
-        customerName: 'John Doe',
-        customerPhone: '0771234567',
-        staffName: 'Jane Smith',
-        service: 'Haircut',
-        amount: 4000,
-        description: 'Haircut service',
-        transactionId: 'TXN-001'
-      },
-      {
-        id: 2,
-        type: 'income',
-        date: '2024-07-15',
-        time: '11:15 AM',
-        customerName: 'Alice Brown',
-        customerPhone: '0772345678',
-        staffName: 'John Doe',
-        service: 'Hair Color',
-        amount: 8000,
-        description: 'Hair coloring service',
-        transactionId: 'TXN-002'
-      },
-      {
-        id: 3,
-        type: 'income',
-        date: '2024-07-14',
-        time: '2:00 PM',
-        customerName: 'Bob Johnson',
-        customerPhone: '0773456789',
-        staffName: 'Jane Smith',
-        service: 'Facial',
-        amount: 5000,
-        description: 'Facial treatment',
-        transactionId: 'TXN-003'
-      },
-      {
-        id: 4,
-        type: 'income',
-        date: '2024-07-14',
-        time: '3:30 PM',
-        customerName: 'Sarah Wilson',
-        customerPhone: '0774567890',
-        staffName: 'Bob Johnson',
-        service: 'Styling',
-        amount: 6000,
-        description: 'Hair styling service',
-        transactionId: 'TXN-004'
-      },
-      {
-        id: 5,
-        type: 'income',
-        date: '2024-07-13',
-        time: '9:00 AM',
-        customerName: 'Mike Davis',
-        customerPhone: '0775678901',
-        staffName: 'John Doe',
-        service: 'Haircut',
-        amount: 4000,
-        description: 'Haircut service',
-        transactionId: 'TXN-005'
-      },
-      // Expense transactions
-      {
-        id: 6,
-        type: 'expense',
-        date: '2024-07-15',
-        time: '8:00 AM',
-        customerName: '',
-        customerPhone: '',
-        staffName: '',
-        service: '',
-        amount: 50000,
-        description: 'Rent payment',
-        category: 'Needs',
-        transactionId: 'EXP-001'
-      },
-      {
-        id: 7,
-        type: 'expense',
-        date: '2024-07-14',
-        time: '9:00 AM',
-        customerName: '',
-        customerPhone: '',
-        staffName: '',
-        service: '',
-        amount: 15000,
-        description: 'Utilities',
-        category: 'Needs',
-        transactionId: 'EXP-002'
-      },
-      {
-        id: 8,
-        type: 'expense',
-        date: '2024-07-13',
-        time: '10:00 AM',
-        customerName: '',
-        customerPhone: '',
-        staffName: '',
-        service: '',
-        amount: 8000,
-        description: 'Supplies',
-        category: 'Wants',
-        transactionId: 'EXP-003'
-      },
-    ]
-    
-    setTransactions(mockTransactions)
-    setFilteredTransactions(mockTransactions)
+  const loadTransactions = async () => {
+    try {
+      setLoading(true)
+      const { transactionsAPI } = await import('../services/api')
+      const response = await transactionsAPI.getAll(transactionType, startDate, endDate, searchQuery)
+      
+      console.log('Transactions API Response:', response)
+      
+      if (response && response.success) {
+        const data = response.data || []
+        console.log('Transactions Data:', data)
+        const transactionsData = Array.isArray(data) ? data.map(t => ({
+          id: t.id,
+          type: t.type,
+          date: t.created_at ? t.created_at.split(' ')[0] : t.date,
+          time: t.created_at ? new Date(t.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : t.time || '',
+          customerName: t.customer_name || '',
+          customerPhone: t.customer_phone || '',
+          staffName: t.staff_name || '',
+          service: t.service_name || t.description || '',
+          amount: parseFloat(t.amount || 0),
+          description: t.description || '',
+          transactionId: t.transaction_id || `TXN-${t.id}`,
+        })) : []
+        console.log('Processed Transactions Data:', transactionsData)
+        setTransactions(transactionsData)
+      } else {
+        console.warn('Transactions API returned unsuccessful response:', response)
+        setTransactions([])
+      }
+    } catch (err) {
+      console.error('Error loading transactions:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load transactions: ' + (err.message || 'Unknown error'))
+      setTransactions([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   const applyFilters = () => {
@@ -261,30 +185,50 @@ function EnterpriseTransactions() {
     })
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const { transactionId, transaction } = deleteModal
-    playSoundIfEnabled('delete')
-    setTransactions(transactions.filter(t => t.id !== transactionId))
-    success(`Transaction ${transaction?.transactionId} deleted successfully`)
-    setDeleteModal({ isOpen: false, transactionId: null, transaction: null })
+    try {
+      playSoundIfEnabled('delete')
+      const { transactionsAPI } = await import('../services/api')
+      const response = await transactionsAPI.delete(transactionId)
+      
+      if (response.success) {
+        success(`Transaction ${transaction?.transactionId} deleted successfully`)
+        loadTransactions()
+      }
+    } catch (err) {
+      console.error('Error deleting transaction:', err)
+      error('Failed to delete transaction')
+    } finally {
+      setDeleteModal({ isOpen: false, transactionId: null, transaction: null })
+    }
   }
 
-  const handleSaveEdit = (id) => {
+  const handleSaveEdit = async (id) => {
     if (!editFormData.amount || editFormData.amount <= 0) {
       error('Please enter a valid amount')
       return
     }
 
-    const transaction = transactions.find(t => t.id === id)
-    playSoundIfEnabled('create')
-    setTransactions(transactions.map(t => 
-      t.id === id 
-        ? { ...t, ...editFormData, amount: Number(editFormData.amount) }
-        : t
-    ))
-    setEditingTransactionId(null)
-    setEditFormData(null)
-    success(`Transaction ${transaction?.transactionId} updated successfully`)
+    try {
+      playSoundIfEnabled('create')
+      const { transactionsAPI } = await import('../services/api')
+      const response = await transactionsAPI.update(id, {
+        description: editFormData.description,
+        amount: Number(editFormData.amount),
+        payment_method: editFormData.payment_method,
+      })
+      
+      if (response.success) {
+        success(`Transaction updated successfully`)
+        loadTransactions()
+        setEditingTransactionId(null)
+        setEditFormData(null)
+      }
+    } catch (err) {
+      console.error('Error updating transaction:', err)
+      error('Failed to update transaction')
+    }
   }
 
   const handleCancelEdit = () => {

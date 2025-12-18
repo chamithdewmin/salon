@@ -4,6 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts'
 import { useTheme } from '../context/ThemeContext'
+import { useNotification } from '../context/NotificationContext'
 import { DollarIcon, ChartIcon, CalendarIcon, UserIcon } from './icons/Icons'
 import LoadingSpinner from './LoadingSpinner'
 import '../styles/DashboardEnterprise.css'
@@ -12,6 +13,7 @@ import '../styles/ChartTheme.css'
 
 function EnterpriseDashboard() {
   const { theme } = useTheme()
+  const { error } = useNotification()
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({
     dailyRevenue: 0,
@@ -38,44 +40,74 @@ function EnterpriseDashboard() {
   }
 
   useEffect(() => {
-    setLoading(true)
     loadDashboardData()
-    setTimeout(() => setLoading(false), 800) // Simulate loading
   }, [])
 
   const loadDashboardData = async () => {
-    // Mock data
-    setStats({
-      dailyRevenue: 12500,
-      monthlySales: 187500,
-      appointments: 24,
-      walkIns: 8,
-    })
+    try {
+      setLoading(true)
+      const { dashboardAPI, transactionsAPI } = await import('../services/api')
+      const [dashboardRes, transactionsRes] = await Promise.all([
+        dashboardAPI.getStats(),
+        transactionsAPI.getAll('income', null, null, '')
+      ])
+      
+      if (dashboardRes.success && dashboardRes.data) {
+        const data = dashboardRes.data
+        setStats({
+          dailyRevenue: data.monthlyRevenue || 0,
+          monthlySales: data.monthlyRevenue || 0,
+          appointments: data.todayAppointments || 0,
+          walkIns: 0, // Can be calculated from transactions
+        })
 
-    setRevenueData([
-      { name: 'Week 1', revenue: 342 },
-      { name: 'Week 2', revenue: 876 },
-      { name: 'Week 3', revenue: 512 },
-      { name: 'Week 4', revenue: 629 },
-      { name: 'Week 5', revenue: 458 },
-      { name: 'Week 6', revenue: 781 },
-      { name: 'Week 7', revenue: 394 },
-      { name: 'Week 8', revenue: 925 },
-    ])
+        // Format weekly revenue data
+        if (data.weeklyRevenue && Array.isArray(data.weeklyRevenue)) {
+          setRevenueData(data.weeklyRevenue.map((item, index) => ({
+            name: `Week ${index + 1}`,
+            revenue: parseFloat(item.revenue || 0),
+          })))
+        } else {
+          setRevenueData([])
+        }
 
-    setServiceData([
-      { name: 'Haircut', value: 45, count: 120 },
-      { name: 'Beard Trim', value: 28, count: 75 },
-      { name: 'Styling', value: 15, count: 40 },
-      { name: 'Hair Wash', value: 12, count: 32 },
-    ])
+        // Format service distribution data
+        if (data.serviceDistribution && Array.isArray(data.serviceDistribution)) {
+          setServiceData(data.serviceDistribution.map(item => ({
+            name: item.name,
+            value: item.count || 0,
+            count: item.count || 0,
+          })))
+        } else {
+          setServiceData([])
+        }
+      } else {
+        setStats({ dailyRevenue: 0, monthlySales: 0, appointments: 0, walkIns: 0 })
+        setRevenueData([])
+        setServiceData([])
+      }
 
-    setRecentTransactions([
-      { id: 1, customer: 'John Doe', service: 'Haircut', amount: 500, time: '10:30 AM', status: 'completed' },
-      { id: 2, customer: 'Jane Smith', service: 'Beard Trim', amount: 300, time: '11:15 AM', status: 'completed' },
-      { id: 3, customer: 'Bob Johnson', service: 'Styling', amount: 800, time: '2:00 PM', status: 'pending' },
-      { id: 4, customer: 'Alice Brown', service: 'Haircut', amount: 500, time: '3:30 PM', status: 'completed' },
-    ])
+      // Load recent transactions
+      if (transactionsRes.success && transactionsRes.data) {
+        const data = transactionsRes.data || []
+        const recent = Array.isArray(data) ? data.slice(0, 5).map(t => ({
+          id: t.id,
+          customer: t.customer_name || 'Walk-in',
+          service: t.service_name || t.description || 'Service',
+          amount: parseFloat(t.amount || 0),
+          time: new Date(t.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          status: 'completed',
+        })) : []
+        setRecentTransactions(recent)
+      } else {
+        setRecentTransactions([])
+      }
+    } catch (err) {
+      console.error('Error loading dashboard data:', err)
+      error('Failed to load dashboard data')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const statCards = [

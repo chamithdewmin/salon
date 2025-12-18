@@ -26,22 +26,24 @@ function EnterpriseLogin() {
       return
     }
 
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 500))
-
-    const result = login(username, password)
-    if (result.success) {
-      if (result.role === 'admin') {
-        navigate('/admin/dashboard')
+    try {
+      const result = await login(username, password)
+      if (result.success) {
+        if (result.role === 'admin') {
+          navigate('/admin/dashboard')
+        } else {
+          navigate('/staff/cashier')
+        }
       } else {
-        navigate('/staff')
+        setError(result.message)
+        setPassword('')
       }
-    } else {
-      setError(result.message)
-      setUsername('')
+    } catch (error) {
+      setError('Login failed. Please try again.')
       setPassword('')
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const handleKeyPress = (e) => {

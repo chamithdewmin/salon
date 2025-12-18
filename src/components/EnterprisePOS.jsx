@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { XIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
+import LoadingSpinner from './LoadingSpinner'
 import '../styles/POSEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
@@ -12,21 +13,84 @@ function EnterprisePOS() {
   const [customer, setCustomer] = useState({ name: '', phone: '' })
   const [discount, setDiscount] = useState(0)
   const [isProcessing, setIsProcessing] = useState(false)
+  
+  // Database-loaded data
+  const [services, setServices] = useState([])
+  const [staff, setStaff] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [selectedCategory, setSelectedCategory] = useState('All')
 
-  const services = [
-    { id: 1, name: 'Haircut', price: 500, category: 'Hair' },
-    { id: 2, name: 'Beard Trim', price: 300, category: 'Beard' },
-    { id: 3, name: 'Hair Wash', price: 200, category: 'Hair' },
-    { id: 4, name: 'Styling', price: 800, category: 'Hair' },
-    { id: 5, name: 'Facial', price: 1200, category: 'Facial' },
-    { id: 6, name: 'Spa Treatment', price: 2000, category: 'Spa' },
-  ]
+  // Load staff and services from database
+  useEffect(() => {
+    loadData()
+  }, [])
 
-  const staff = [
-    { id: 1, name: 'John Doe', role: 'Senior Stylist' },
-    { id: 2, name: 'Jane Smith', role: 'Stylist' },
-    { id: 3, name: 'Bob Johnson', role: 'Junior Stylist' },
-  ]
+  const loadData = async () => {
+    try {
+      setLoading(true)
+      const { staffAPI, servicesAPI } = await import('../services/api')
+      
+      // Load staff and services in parallel
+      const [staffResponse, servicesResponse] = await Promise.all([
+        staffAPI.getAll(),
+        servicesAPI.getAll()
+      ])
+      
+      console.log('POS Staff API Response:', staffResponse)
+      console.log('POS Services API Response:', servicesResponse)
+      
+      // Process staff data
+      if (staffResponse && staffResponse.success) {
+        const staffData = staffResponse.data || []
+        const processedStaff = Array.isArray(staffData) ? staffData.map(s => ({
+          id: s.id,
+          name: s.name,
+          role: s.role || 'Staff',
+        })) : []
+        console.log('Processed Staff Data:', processedStaff)
+        setStaff(processedStaff)
+      } else {
+        console.warn('Staff API returned unsuccessful response:', staffResponse)
+        setStaff([])
+      }
+      
+      // Process services data
+      if (servicesResponse && servicesResponse.success) {
+        const servicesData = servicesResponse.data || []
+        const processedServices = Array.isArray(servicesData) ? servicesData.map(s => ({
+          id: s.id,
+          name: s.name,
+          price: parseFloat(s.price || 0),
+          category: s.category || 'Other',
+        })) : []
+        console.log('Processed Services Data:', processedServices)
+        setServices(processedServices)
+      } else {
+        console.warn('Services API returned unsuccessful response:', servicesResponse)
+        setServices([])
+      }
+    } catch (err) {
+      console.error('Error loading POS data:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load staff and services: ' + (err.message || 'Unknown error'))
+      setStaff([])
+      setServices([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Filter services by category
+  const filteredServices = selectedCategory === 'All' 
+    ? services 
+    : services.filter(s => s.category === selectedCategory)
+
+  // Get unique categories from services
+  const categories = ['All', ...new Set(services.map(s => s.category).filter(Boolean))]
 
   const addService = (service) => {
     // Check if service is already in cart by name (since we want to prevent duplicates)
@@ -65,43 +129,75 @@ function EnterprisePOS() {
           <div className="pos-section">
             <h3 className="pos-section-title">Select Services</h3>
             <div className="service-categories">
-              <button className="category-btn active">All</button>
-              <button className="category-btn">Hair</button>
-              <button className="category-btn">Beard</button>
-              <button className="category-btn">Facial</button>
-              <button className="category-btn">Spa</button>
-            </div>
-            <div className="service-grid">
-              {services.map(service => (
-                <div
-                  key={service.id}
-                  className="service-card"
-                  onClick={() => addService(service)}
+              {categories.map(category => (
+                <button
+                  key={category}
+                  className={`category-btn ${selectedCategory === category ? 'active' : ''}`}
+                  onClick={() => {
+                    playSoundIfEnabled('click')
+                    setSelectedCategory(category)
+                  }}
                 >
-                  <div className="service-name">{service.name}</div>
-                  <div className="service-price">Rs. {service.price}</div>
-                </div>
+                  {category}
+                </button>
               ))}
             </div>
+            {loading ? (
+              <div style={{ textAlign: 'center', padding: 'var(--spacing-3xl)' }}>
+                <LoadingSpinner size="large" text="Loading services..." />
+              </div>
+            ) : filteredServices.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: 'var(--spacing-lg)', color: 'var(--color-text-secondary)' }}>
+                {selectedCategory === 'All' 
+                  ? 'No services available. Add services in Services Management.'
+                  : `No services in "${selectedCategory}" category.`}
+              </div>
+            ) : (
+              <div className="service-grid">
+                {filteredServices.map(service => (
+                  <div
+                    key={service.id}
+                    className="service-card"
+                    onClick={() => addService(service)}
+                  >
+                    <div className="service-name">{service.name}</div>
+                    <div className="service-price">Rs. {service.price.toLocaleString()}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="pos-section">
             <h3 className="pos-section-title">Select Staff</h3>
-            <div className="staff-list">
-              {staff.map(s => (
-                <div
-                  key={s.id}
-                  className={`staff-card ${selectedStaff === s.id ? 'selected' : ''}`}
-                  onClick={() => setSelectedStaff(s.id)}
-                >
-                  <div className="staff-avatar">{s.name.charAt(0)}</div>
-                  <div className="staff-info">
-                    <div className="staff-name">{s.name}</div>
-                    <div className="staff-role">{s.role}</div>
+            {loading ? (
+              <div style={{ textAlign: 'center', padding: 'var(--spacing-3xl)' }}>
+                <LoadingSpinner size="large" text="Loading staff..." />
+              </div>
+            ) : staff.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: 'var(--spacing-lg)', color: 'var(--color-text-secondary)' }}>
+                No staff members available. Add staff in Staff Management.
+              </div>
+            ) : (
+              <div className="staff-list">
+                {staff.map(s => (
+                  <div
+                    key={s.id}
+                    className={`staff-card ${selectedStaff === s.id ? 'selected' : ''}`}
+                    onClick={() => {
+                      playSoundIfEnabled('click')
+                      setSelectedStaff(s.id)
+                    }}
+                  >
+                    <div className="staff-avatar">{s.name.charAt(0)}</div>
+                    <div className="staff-info">
+                      <div className="staff-name">{s.name}</div>
+                      <div className="staff-role">{s.role}</div>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -224,16 +320,88 @@ function EnterprisePOS() {
               setIsProcessing(true)
               playSoundIfEnabled('create')
               
-              // Simulate API call
-              setTimeout(() => {
-                success(`Payment completed! Total: Rs. ${total.toLocaleString()}`)
-                // Reset form
-                setSelectedServices([])
-                setSelectedStaff('')
-                setCustomer({ name: '', phone: '' })
-                setDiscount(0)
+              try {
+                const { transactionsAPI, customersAPI } = await import('../services/api')
+                
+                // Find or create customer
+                let customerId = null
+                try {
+                  // Try to find existing customer by phone
+                  const customersResponse = await customersAPI.getAll(customer.phone)
+                  if (customersResponse.success && customersResponse.data && customersResponse.data.length > 0) {
+                    customerId = customersResponse.data[0].id
+                  } else {
+                    // Create new customer
+                    const newCustomerResponse = await customersAPI.add({
+                      name: customer.name,
+                      phone: customer.phone,
+                      email: ''
+                    })
+                    if (newCustomerResponse.success) {
+                      customerId = newCustomerResponse.id
+                    }
+                  }
+                } catch (customerErr) {
+                  console.error('Error handling customer:', customerErr)
+                  // Continue without customer ID if customer creation fails
+                }
+                
+                // Get selected staff name
+                const selectedStaffMember = staff.find(s => s.id === selectedStaff)
+                const staffName = selectedStaffMember ? selectedStaffMember.name : ''
+                
+                // Create transaction for each service
+                const transactionPromises = selectedServices.map(service => 
+                  transactionsAPI.add({
+                    type: 'income',
+                    customer_id: customerId,
+                    customer_name: customer.name,
+                    customer_phone: customer.phone,
+                    staff_id: selectedStaff,
+                    staff_name: staffName,
+                    service_id: service.id,
+                    service_name: service.name,
+                    amount: service.price,
+                    description: `POS Payment: ${service.name}`,
+                    payment_method: 'cash',
+                    status: 'completed'
+                  })
+                )
+                
+                // If discount applied, create a discount transaction entry
+                if (discountAmount > 0) {
+                  transactionPromises.push(
+                    transactionsAPI.add({
+                      type: 'expense',
+                      description: `Discount applied: ${discount}%`,
+                      amount: discountAmount,
+                      status: 'completed'
+                    })
+                  )
+                }
+                
+                // Execute all transaction creations
+                const results = await Promise.all(transactionPromises)
+                
+                // Check if all transactions were successful
+                const allSuccess = results.every(r => r.success)
+                
+                if (allSuccess) {
+                  success(`Payment completed! Total: Rs. ${total.toLocaleString()}`)
+                  // Reset form
+                  setSelectedServices([])
+                  setSelectedStaff('')
+                  setCustomer({ name: '', phone: '' })
+                  setDiscount(0)
+                } else {
+                  error('Payment processed but some transactions may have failed. Please check Transactions page.')
+                }
+              } catch (err) {
+                console.error('Error processing payment:', err)
+                error('Failed to process payment: ' + (err.message || 'Unknown error'))
+              } finally {
                 setIsProcessing(false)
-              }, 1000)
+              }
             }}
           >
             {isProcessing ? 'Processing...' : `Complete Payment - Rs. ${total.toLocaleString()}`}

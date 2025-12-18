@@ -29,50 +29,49 @@ function EnterpriseCustomers() {
   })
 
   useEffect(() => {
-    setLoading(true)
     loadCustomers()
-    setTimeout(() => setLoading(false), 500)
   }, [])
 
-
-  const loadCustomers = () => {
-    const customersData = [
-      {
-        id: 1,
-        name: 'John Doe',
-        phone: '0771234567',
-        email: 'john@example.com',
-        totalVisits: 12,
-        totalSpent: 6000,
-        lastVisit: '2024-07-10',
-      },
-      {
-        id: 2,
-        name: 'Jane Smith',
-        phone: '0772345678',
-        email: 'jane@example.com',
-        totalVisits: 8,
-        totalSpent: 4000,
-        lastVisit: '2024-07-12',
-      },
-      {
-        id: 3,
-        name: 'Bob Johnson',
-        phone: '0773456789',
-        email: 'bob@example.com',
-        totalVisits: 5,
-        totalSpent: 2500,
-        lastVisit: '2024-07-08',
-      },
-    ]
-    
-    // Calculate loyalty points: 1 point per Rs. 500
-    const customersWithPoints = customersData.map(customer => ({
-      ...customer,
-      loyaltyPoints: Math.floor(customer.totalSpent / 500)
-    }))
-    
-    setCustomers(customersWithPoints)
+  const loadCustomers = async () => {
+    try {
+      setLoading(true)
+      const { customersAPI } = await import('../services/api')
+      const response = await customersAPI.getAll(searchQuery)
+      
+      console.log('Customers API Response:', response)
+      
+      if (response && response.success) {
+        const data = response.data || []
+        console.log('Customers Data:', data)
+        const customersData = Array.isArray(data) ? data.map(customer => ({
+          id: customer.id,
+          name: customer.name,
+          phone: customer.phone,
+          email: customer.email || '',
+          address: customer.address || '',
+          loyaltyPoints: customer.loyalty_points || 0,
+          totalVisits: customer.total_visits || 0,
+          totalSpent: parseFloat(customer.total_spent || 0),
+          lastVisit: customer.last_visit || '',
+        })) : []
+        console.log('Processed Customers Data:', customersData)
+        setCustomers(customersData)
+      } else {
+        console.warn('Customers API returned unsuccessful response:', response)
+        setCustomers([])
+      }
+    } catch (err) {
+      console.error('Error loading customers:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load customers: ' + (err.message || 'Unknown error'))
+      setCustomers([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   // Debounce search
@@ -115,7 +114,7 @@ function EnterpriseCustomers() {
     return Object.keys(errors).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     
     if (!validateForm()) {
@@ -123,33 +122,32 @@ function EnterpriseCustomers() {
       return
     }
     
-    if (editingId) {
-      // Update existing customer
-      setCustomers(customers.map(c => 
-        c.id === editingId 
-          ? { ...c, ...formData, loyaltyPoints: calculateLoyaltyPoints(c.totalSpent) }
-          : c
-      ))
-      playSoundIfEnabled('create')
-      success(`Customer "${formData.name}" updated successfully!`)
-    } else {
-      // Add new customer
-      const newCustomer = {
-        id: Date.now(),
-        ...formData,
-        totalVisits: 0,
-        totalSpent: 0,
-        lastVisit: '',
-        loyaltyPoints: 0,
+    try {
+      const { customersAPI } = await import('../services/api')
+      
+      if (editingId) {
+        const response = await customersAPI.update(editingId, formData)
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Customer "${formData.name}" updated successfully!`)
+          loadCustomers()
+        }
+      } else {
+        const response = await customersAPI.add(formData)
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Customer "${formData.name}" added successfully!`)
+          loadCustomers()
+        }
       }
-      setCustomers([...customers, newCustomer])
-      playSoundIfEnabled('create')
-      success(`Customer "${formData.name}" added successfully!`)
-    }
 
-    setFormData({ name: '', phone: '', email: '' })
-    setShowForm(false)
-    setEditingId(null)
+      setFormData({ name: '', phone: '', email: '' })
+      setShowForm(false)
+      setEditingId(null)
+    } catch (err) {
+      console.error('Error saving customer:', err)
+      error(err.message || 'Failed to save customer. Please check console for details.')
+    }
   }
 
   const handleEdit = (customer) => {
@@ -174,15 +172,26 @@ function EnterpriseCustomers() {
     })
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const { customerId, customer } = deleteModal
-    playSoundIfEnabled('delete')
-    setCustomers(customers.filter(c => c.id !== customerId))
-    if (selectedCustomer?.id === customerId) {
-      setSelectedCustomer(null)
+    try {
+      playSoundIfEnabled('delete')
+      const { customersAPI } = await import('../services/api')
+      const response = await customersAPI.delete(customerId)
+      
+      if (response.success) {
+        if (selectedCustomer?.id === customerId) {
+          setSelectedCustomer(null)
+        }
+        success(`Customer "${customer?.name}" deleted successfully`)
+        loadCustomers()
+      }
+    } catch (err) {
+      console.error('Error deleting customer:', err)
+      error('Failed to delete customer')
+    } finally {
+      setDeleteModal({ isOpen: false, customerId: null, customer: null })
     }
-    success(`Customer "${customer?.name}" deleted successfully`)
-    setDeleteModal({ isOpen: false, customerId: null, customer: null })
   }
 
 

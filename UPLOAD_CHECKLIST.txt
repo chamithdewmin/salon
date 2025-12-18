@@ -1,0 +1,110 @@
+================================================================================
+COMPLETE FILE UPLOAD CHECKLIST FOR HOSTINGER
+================================================================================
+
+📦 STEP 1: BACKEND API FILES
+Location: public_html/backend/api/
+
+REQUIRED FILES (Upload all 12):
+  ✅ backend/api/.htaccess
+  ✅ backend/api/bootstrap.php          ⭐ CRITICAL - Must upload first!
+  ✅ backend/api/auth.php
+  ✅ backend/api/customers.php
+  ✅ backend/api/staff.php
+  ✅ backend/api/services.php
+  ✅ backend/api/expenses.php
+  ✅ backend/api/appointments.php
+  ✅ backend/api/transactions.php
+  ✅ backend/api/dashboard.php
+  ✅ backend/api/settings.php
+  ✅ backend/api/test_connection.php    (optional, for testing)
+
+================================================================================
+
+📦 STEP 2: BACKEND CONFIGURATION
+Location: public_html/backend/
+
+REQUIRED FILES:
+  ✅ backend/.htaccess
+
+================================================================================
+
+📦 STEP 3: FRONTEND BUILD FILES
+Location: public_html/ (root directory)
+
+BEFORE UPLOAD: Run this command first:
+  npm run build
+
+THEN UPLOAD: All contents from dist/ folder:
+  ✅ dist/index.html
+  ✅ dist/assets/ (entire folder with all files)
+  ✅ All other files from dist/
+
+================================================================================
+
+📦 STEP 4: DATABASE IMPORT
+Via phpMyAdmin (NOT file upload):
+
+  ✅ Import: backend/database.sql
+  ✅ Verify tables created
+  ✅ Verify admin user exists
+
+================================================================================
+
+🔧 FILE PERMISSIONS (Set on Hostinger):
+  - PHP files: 644
+  - Directories: 755
+  - .htaccess files: 644
+
+================================================================================
+
+✅ POST-UPLOAD TESTING:
+
+1. Test Database Connection:
+   https://magical.logozodev.com/backend/api/test_connection.php
+   Expected: JSON response
+
+2. Test API Endpoints:
+   https://magical.logozodev.com/backend/api/dashboard.php
+   Expected: JSON response
+
+3. Test Frontend:
+   https://magical.logozodev.com/
+   Expected: React app loads, login works
+
+================================================================================
+
+🚨 CRITICAL NOTES:
+
+1. bootstrap.php MUST be uploaded - All API files depend on it
+2. File encoding: UTF-8 without BOM
+3. No whitespace before <?php in any file
+4. Upload .htaccess files - Critical for CORS
+5. Build frontend first (npm run build) before uploading
+6. Database credentials already configured in API files
+
+================================================================================
+
+📁 FINAL STRUCTURE ON HOSTINGER:
+
+public_html/
+├── index.html (from dist/)
+├── assets/ (from dist/)
+├── .htaccess (optional)
+└── backend/
+    ├── .htaccess
+    └── api/
+        ├── .htaccess
+        ├── bootstrap.php ⭐
+        ├── auth.php
+        ├── customers.php
+        ├── staff.php
+        ├── services.php
+        ├── expenses.php
+        ├── appointments.php
+        ├── transactions.php
+        ├── dashboard.php
+        ├── settings.php
+        └── test_connection.php
+
+================================================================================

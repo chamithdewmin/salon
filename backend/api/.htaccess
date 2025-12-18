@@ -1,0 +1,23 @@
+# API Directory .htaccess
+# Ensure all PHP errors are suppressed and JSON is returned
+
+# Disable error display
+php_flag display_errors Off
+php_flag log_errors On
+php_value error_log ../../logs/error.log
+php_value display_startup_errors Off
+
+# Set default content type to JSON
+Header set Content-Type "application/json; charset=utf-8"
+
+# Handle CORS
+Header always set Access-Control-Allow-Origin "https://magical.logozodev.com"
+Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
+Header always set Access-Control-Allow-Credentials "true"
+
+# Handle preflight
+RewriteEngine On
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^(.*)$ $1 [R=200,L]
+

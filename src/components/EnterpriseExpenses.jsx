@@ -26,22 +26,49 @@ function EnterpriseExpenses() {
   })
 
   useEffect(() => {
-    setLoading(true)
     loadExpenses()
-    setTimeout(() => setLoading(false), 500)
   }, [])
 
   useEffect(() => {
     filterExpenses()
   }, [expenses, searchQuery])
 
-  const loadExpenses = () => {
-    const expensesData = [
-      { id: 1, date: '2024-07-15', description: 'Rent', category: 'Needs', amount: 50000 },
-      { id: 2, date: '2024-07-14', description: 'Utilities', category: 'Needs', amount: 15000 },
-      { id: 3, date: '2024-07-13', description: 'Supplies', category: 'Wants', amount: 8000 },
-    ]
-    setExpenses(expensesData)
+  const loadExpenses = async () => {
+    try {
+      setLoading(true)
+      const { expensesAPI } = await import('../services/api')
+      const response = await expensesAPI.getAll(searchQuery)
+      
+      console.log('Expenses API Response:', response)
+      
+      if (response && response.success) {
+        const data = response.data || []
+        console.log('Expenses Data:', data)
+        const expensesData = Array.isArray(data) ? data.map(e => ({
+          id: e.id,
+          date: e.date,
+          description: e.description,
+          category: e.category,
+          amount: parseFloat(e.amount),
+        })) : []
+        console.log('Processed Expenses Data:', expensesData)
+        setExpenses(expensesData)
+      } else {
+        console.warn('Expenses API returned unsuccessful response:', response)
+        setExpenses([])
+      }
+    } catch (err) {
+      console.error('Error loading expenses:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load expenses: ' + (err.message || 'Unknown error'))
+      setExpenses([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   const filterExpenses = () => {
@@ -60,26 +87,64 @@ function EnterpriseExpenses() {
     setFilteredExpenses(filtered)
   }
 
-  const handleSubmit = (e) => {
+  // Form validation
+  const validateForm = () => {
+    const errors = {}
+    if (!formData.description.trim()) {
+      errors.description = 'Description is required'
+    }
+    if (!formData.amount || Number(formData.amount) <= 0) {
+      errors.amount = 'Please enter a valid amount (greater than 0)'
+    }
+    if (!formData.date) {
+      errors.date = 'Date is required'
+    }
+    setFormErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!validateForm()) {
       error('Please fill in all required fields correctly')
       return
     }
-    
-    if (editingId) {
-      playSoundIfEnabled('create')
-      setExpenses(expenses.map(e => e.id === editingId ? { ...e, ...formData, amount: Number(formData.amount) } : e))
-      success(`Expense "${formData.description}" updated successfully`)
-    } else {
-    playSoundIfEnabled('create')
-    setExpenses([...expenses, { id: Date.now(), ...formData, amount: Number(formData.amount) }])
-    success(`Expense "${formData.description}" added successfully`)
+
+    try {
+      const { expensesAPI } = await import('../services/api')
+      
+      if (editingId) {
+        const response = await expensesAPI.update(editingId, {
+          date: formData.date,
+          description: formData.description,
+          category: formData.category,
+          amount: Number(formData.amount),
+        })
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Expense "${formData.description}" updated successfully`)
+          loadExpenses()
+        }
+      } else {
+        const response = await expensesAPI.add({
+          date: formData.date,
+          description: formData.description,
+          category: formData.category,
+          amount: Number(formData.amount),
+        })
+        if (response.success) {
+          playSoundIfEnabled('create')
+          success(`Expense "${formData.description}" added successfully`)
+          loadExpenses()
+        }
+      }
+      setFormData({ date: new Date().toISOString().split('T')[0], description: '', category: 'Needs', amount: '' })
+      setShowForm(false)
+      setEditingId(null)
+    } catch (err) {
+      console.error('Error saving expense:', err)
+      error(err.message || 'Failed to save expense. Please check console for details.')
     }
-    
-    setFormData({ date: new Date().toISOString().split('T')[0], description: '', category: 'Needs', amount: '' })
-    setShowForm(false)
-    setEditingId(null)
   }
 
   const handleEdit = (expense) => {
@@ -104,12 +169,23 @@ function EnterpriseExpenses() {
     })
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const { expenseId, expense } = deleteModal
-    playSoundIfEnabled('delete')
-    setExpenses(expenses.filter(e => e.id !== expenseId))
-    success(`Expense "${expense?.description}" deleted successfully`)
-    setDeleteModal({ isOpen: false, expenseId: null, expense: null })
+    try {
+      playSoundIfEnabled('delete')
+      const { expensesAPI } = await import('../services/api')
+      const response = await expensesAPI.delete(expenseId)
+      
+      if (response.success) {
+        success(`Expense "${expense?.description}" deleted successfully`)
+        loadExpenses()
+      }
+    } catch (err) {
+      console.error('Error deleting expense:', err)
+      error('Failed to delete expense')
+    } finally {
+      setDeleteModal({ isOpen: false, expenseId: null, expense: null })
+    }
   }
 
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0)
