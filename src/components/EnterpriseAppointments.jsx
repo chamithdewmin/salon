@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { EditIcon, TrashIcon, PlusIcon, XIcon } from './icons/Icons'
+import { EditIcon, TrashIcon, PlusIcon, XIcon, SearchIcon } from './icons/Icons'
 import { 
   sendSms, 
   generateConfirmationMessage, 
@@ -14,11 +14,12 @@ import '../styles/GlobalEnterprise.css'
 
 function EnterpriseAppointments() {
   const { success, error, warning, info } = useNotification()
-  const [view, setView] = useState('list') // 'list' or 'calendar'
   const [appointments, setAppointments] = useState([])
+  const [allAppointments, setAllAppointments] = useState([])
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
   const [filter, setFilter] = useState('all') // 'all', 'today', 'upcoming', 'completed'
   const [showForm, setShowForm] = useState(false)
+  const [searchTriggered, setSearchTriggered] = useState(false)
   const [formData, setFormData] = useState({
     clientName: '',
     phone: '',
@@ -38,7 +39,7 @@ function EnterpriseAppointments() {
 
   const loadAppointments = () => {
     // Mock data
-    setAppointments([
+    const mockAppointments = [
       {
         id: 1,
         clientName: 'John Doe',
@@ -69,7 +70,66 @@ function EnterpriseAppointments() {
         staff: 'John Smith',
         status: 'confirmed',
       },
-    ])
+      {
+        id: 4,
+        clientName: 'Alice Brown',
+        phone: '0774567890',
+        date: '2024-12-18',
+        time: '09:00',
+        service: 'Haircut',
+        staff: 'John Smith',
+        status: 'pending',
+      },
+      {
+        id: 5,
+        clientName: 'Charlie Wilson',
+        phone: '0775678901',
+        date: '2024-12-19',
+        time: '15:30',
+        service: 'Beard Trim',
+        staff: 'Jane Doe',
+        status: 'confirmed',
+      },
+    ]
+    setAllAppointments(mockAppointments)
+    setAppointments(mockAppointments)
+  }
+
+  const handleSearch = () => {
+    setSearchTriggered(true)
+    playSoundIfEnabled('click')
+    
+    let filtered = [...allAppointments]
+    
+    // Filter by appointment type
+    if (filter !== 'all') {
+      const today = new Date().toISOString().split('T')[0]
+      filtered = filtered.filter(apt => {
+        switch (filter) {
+          case 'today':
+            return apt.date === today
+          case 'upcoming':
+            return apt.date >= today && (apt.status === 'pending' || apt.status === 'confirmed')
+          case 'completed':
+            return apt.status === 'completed'
+          default:
+            return true
+        }
+      })
+    }
+    
+    // Filter by selected date
+    if (selectedDate) {
+      filtered = filtered.filter(apt => apt.date === selectedDate)
+    }
+    
+    setAppointments(filtered)
+    
+    if (filtered.length === 0) {
+      info('No appointments found matching your search criteria')
+    } else {
+      success(`Found ${filtered.length} appointment(s)`)
+    }
   }
 
   const getStatusBadge = (status) => {
@@ -93,10 +153,15 @@ function EnterpriseAppointments() {
     let appointmentId
     if (isEditing) {
       appointmentId = editingId
-      setAppointments(appointments.map(a => a.id === editingId ? { ...a, ...formData } : a))
+      const updatedAppointments = appointments.map(a => a.id === editingId ? { ...a, ...formData } : a)
+      const updatedAllAppointments = allAppointments.map(a => a.id === editingId ? { ...a, ...formData } : a)
+      setAppointments(updatedAppointments)
+      setAllAppointments(updatedAllAppointments)
     } else {
       appointmentId = Date.now()
-      setAppointments([...appointments, { id: appointmentId, ...formData }])
+      const newAppointment = { id: appointmentId, ...formData }
+      setAppointments([...appointments, newAppointment])
+      setAllAppointments([...allAppointments, newAppointment])
     }
     
     // Schedule reminder for confirmed appointments (2 hours before)
@@ -218,6 +283,7 @@ function EnterpriseAppointments() {
     if (window.confirm(`Are you sure you want to delete the appointment for ${appointment?.clientName}?`)) {
       playSoundIfEnabled('delete')
       setAppointments(appointments.filter(a => a.id !== id))
+      setAllAppointments(allAppointments.filter(a => a.id !== id))
       // Remove scheduled reminder if exists
       removeReminder(id)
       success(`Appointment for ${appointment?.clientName} deleted successfully`)
@@ -235,20 +301,6 @@ function EnterpriseAppointments() {
         <p className="page-subtitle">View and manage all customer appointments and bookings.</p>
       </div>
       <div className="page-actions">
-        <div className="view-toggle">
-          <button
-            className={`view-btn ${view === 'list' ? 'active' : ''}`}
-            onClick={() => setView('list')}
-          >
-            List View
-          </button>
-          <button
-            className={`view-btn ${view === 'calendar' ? 'active' : ''}`}
-            onClick={() => setView('calendar')}
-          >
-            Calendar
-          </button>
-        </div>
         <div className="filter-group">
           <select
             className="input input-sm"
@@ -266,6 +318,15 @@ function EnterpriseAppointments() {
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
           />
+          <button 
+            className="btn btn-primary btn-search-appointments"
+            onClick={handleSearch}
+            title="Search appointments"
+          >
+            <SearchIcon size={16} />
+            <span>Search</span>
+          </button>
+        </div>
           <button 
             className="btn btn-primary"
             onClick={() => {
@@ -287,7 +348,6 @@ function EnterpriseAppointments() {
             <PlusIcon size={16} style={{ marginRight: '4px' }} />
             New Appointment
           </button>
-        </div>
       </div>
 
       {showForm && (

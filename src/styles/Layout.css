@@ -16,16 +16,23 @@
   width: var(--sidebar-width);
   height: 100vh;
   background: var(--color-card-bg);
-  border-right: 1px solid var(--color-border);
+  border-right: none;
   display: flex;
   flex-direction: column;
   position: fixed;
   left: 0;
   top: 0;
   z-index: 100;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   transition: background-color var(--transition-base), border-color var(--transition-base);
   overflow: hidden;
+}
+
+/* Light mode sidebar - dark emerald green background */
+[data-theme="light"] .sidebar {
+  background: #1c322b;
+  overflow-y: auto;
+  overflow-x: visible;
 }
 
 .sidebar-header {
@@ -36,6 +43,11 @@
   align-items: center;
 }
 
+/* Light mode sidebar header border */
+[data-theme="light"] .sidebar-header {
+  border-bottom: 1px solid rgba(182, 188, 184, 0.2);
+}
+
 .sidebar-logo {
   max-width: 100%;
   height: auto;
@@ -44,9 +56,9 @@
   transition: filter var(--transition-base);
 }
 
-/* Make logo black in light mode */
+/* Make logo light grey in light mode (for dark green sidebar) */
 [data-theme="light"] .sidebar-logo {
-  filter: brightness(0);
+  filter: brightness(0) invert(1) opacity(0.7);
 }
 
 /* Keep logo original color in dark mode */
@@ -59,6 +71,12 @@
   padding: var(--spacing-md) var(--spacing-md) var(--spacing-lg);
   overflow-y: hidden;
   overflow-x: hidden;
+}
+
+/* Ensure nav items can show active indicator bar */
+[data-theme="light"] .sidebar-nav {
+  position: relative;
+  overflow: visible;
 }
 
 .nav-section {
@@ -78,6 +96,11 @@
   color: var(--color-text-tertiary);
   margin-bottom: var(--spacing-sm);
   transition: color var(--transition-base);
+}
+
+/* Light mode nav section title - light grey text */
+[data-theme="light"] .nav-section-title {
+  color: #b6bcb8;
 }
 
 .nav-item {
@@ -101,6 +124,18 @@
   color: var(--color-text-primary);
 }
 
+/* Light mode nav items - transparent background, light grey text */
+[data-theme="light"] .nav-item {
+  background-color: transparent;
+  color: #b6bcb8;
+  position: relative;
+}
+
+[data-theme="light"] .nav-item:hover {
+  background-color: rgba(182, 188, 184, 0.1);
+  color: #b6bcb8;
+}
+
 [data-theme="dark"] .nav-item:hover {
   background-color: rgba(45, 138, 79, 0.15);
   color: var(--color-white);
@@ -115,6 +150,19 @@
 [data-theme="dark"] .nav-item.active {
   background-color: var(--color-primary);
   color: var(--color-white);
+}
+
+/* Light mode active nav item - bright green background with white text */
+[data-theme="light"] .nav-item.active {
+  background-color: #00FF00;
+  color: #ffffff;
+  font-weight: 600;
+  position: relative;
+}
+
+/* Remove the vertical bar indicator for light mode - using full background instead */
+[data-theme="light"] .nav-item.active::before {
+  display: none;
 }
 
 .nav-item-icon {
@@ -150,10 +198,28 @@
   color: var(--color-white);
 }
 
+/* Light mode nav item icons - light grey, white when active */
+[data-theme="light"] .nav-item-icon {
+  color: #b6bcb8;
+}
+
+[data-theme="light"] .nav-item:hover .nav-item-icon {
+  color: #b6bcb8;
+}
+
+[data-theme="light"] .nav-item.active .nav-item-icon {
+  color: #ffffff;
+}
+
 .sidebar-footer {
   padding: var(--spacing-md) var(--spacing-lg);
   border-top: 1px solid var(--color-border);
   margin-top: auto;
+}
+
+/* Light mode sidebar footer border */
+[data-theme="light"] .sidebar-footer {
+  border-top: 1px solid rgba(182, 188, 184, 0.2);
 }
 
 /* Main Content Area */
@@ -179,8 +245,9 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   transition: background-color var(--transition-base), border-color var(--transition-base);
+  width: 100%;
 }
 
 .header-left {
@@ -189,6 +256,7 @@
   gap: 0;
   padding-left: var(--spacing-xl);
   margin: 0;
+  flex: 1;
 }
 
 .header-title {
@@ -203,39 +271,44 @@
 
 .header-search {
   position: relative;
-  width: 400px;
+  width: 100%;
+  max-width: 500px;
 }
 
 .header-search input {
   width: 100%;
-  padding: 8px 16px 8px 40px;
+  padding: 10px 16px 10px 44px;
   font-size: 14px;
   background-color: var(--color-bg-tertiary);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 24px;
   transition: all var(--transition-base);
   color: var(--color-text-primary);
+}
+
+.header-search input::placeholder {
+  color: var(--color-text-tertiary);
 }
 
 .header-search input:focus {
   background-color: var(--color-input-bg);
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(26, 107, 58, 0.1);
+  box-shadow: 0 0 0 3px rgba(0, 128, 0, 0.1);
+  outline: none;
 }
 
 [data-theme="dark"] .header-search input:focus {
-  box-shadow: 0 0 0 3px rgba(26, 107, 58, 0.3);
+  box-shadow: 0 0 0 3px rgba(0, 128, 0, 0.3);
 }
 
 .header-search-icon {
   position: absolute;
-  left: 12px;
+  left: 16px;
   top: 50%;
   transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
   color: var(--color-text-tertiary);
   pointer-events: none;
+  z-index: 1;
 }
 
 .header-right {
@@ -293,51 +366,52 @@
   border: 2px solid var(--color-white);
 }
 
-.user-profile {
+/* Header User Profile - Specific to header */
+.top-header .user-profile {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  padding: 6px 12px;
-  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
-.user-profile:hover {
-  background-color: var(--color-bg-tertiary);
-}
-
-.user-avatar {
-  width: 32px;
-  height: 32px;
+.top-header .user-profile .user-avatar {
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  background-color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-white);
-  font-weight: 600;
-  font-size: 14px;
+  flex-shrink: 0;
 }
 
-.user-info {
-  display: flex;
-  flex-direction: column;
+.top-header .user-profile .user-avatar svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  stroke-width: 2;
+  fill: none;
 }
 
-.user-name {
+/* Ensure icon is always white regardless of theme */
+[data-theme="dark"] .top-header .user-profile .user-avatar svg,
+[data-theme="light"] .top-header .user-profile .user-avatar svg {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+}
+
+.top-header .user-profile .user-name {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 100;
   color: var(--color-text-primary);
-  line-height: 1.2;
+  line-height: 1.4;
   transition: color var(--transition-base);
+  white-space: nowrap;
 }
 
-.user-role {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  line-height: 1.2;
-  transition: color var(--transition-base);
+/* Dark mode - ensure text is light gray/white */
+[data-theme="dark"] .top-header .user-profile .user-name {
+  color: #e5e5e5 !important;
 }
 
 /* Content Container */

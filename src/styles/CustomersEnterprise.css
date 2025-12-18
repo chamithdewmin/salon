@@ -8,9 +8,11 @@
 
 .search-container {
   position: relative;
-  flex: 1;
+  width: 300px;
+  max-width: 300px;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .search-icon {
@@ -30,6 +32,13 @@
 
 .header-search {
   width: 300px;
+}
+
+.action-buttons-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
 }
 
 .customers-layout {

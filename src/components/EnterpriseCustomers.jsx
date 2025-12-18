@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { XIcon, SearchIcon } from './icons/Icons'
+import { XIcon, SearchIcon, RefreshIcon, DownloadIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
 import '../styles/CustomersEnterprise.css'
@@ -197,6 +197,54 @@ function EnterpriseCustomers() {
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
   }
 
+  const handleRefresh = () => {
+    playSoundIfEnabled('click')
+    loadCustomers()
+    setSearchQuery('')
+    setSelectedCustomer(null)
+    success('Customers list refreshed')
+  }
+
+  const handleExportCSV = () => {
+    if (filteredCustomers.length === 0) {
+      info('No customers to export')
+      return
+    }
+
+    playSoundIfEnabled('click')
+    
+    // Create CSV content
+    const headers = ['Name', 'Phone', 'Email', 'Total Visits', 'Total Spent (Rs.)', 'Loyalty Points', 'Last Visit']
+    const rows = filteredCustomers.map(customer => [
+      customer.name,
+      customer.phone,
+      customer.email || '',
+      customer.totalVisits,
+      customer.totalSpent.toLocaleString(),
+      customer.loyaltyPoints,
+      customer.lastVisit || ''
+    ])
+
+    // Combine headers and rows
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n')
+
+    // Create and download file
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `Customers_${new Date().toISOString().split('T')[0]}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+    
+    success('Customers exported successfully!')
+  }
+
   const handleExportExcel = () => {
     if (!customerHistory || customerHistory.length === 0) {
       info('No data to export')
@@ -252,10 +300,28 @@ function EnterpriseCustomers() {
           <input
             type="text"
             className="input search-input"
-            placeholder="Search by customer name or phone number..."
+            placeholder="Search by name & date..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+        </div>
+        <div className="action-buttons-group">
+          <button 
+            className="btn btn-secondary"
+            onClick={handleRefresh}
+            title="Refresh customers list"
+          >
+            <RefreshIcon size={16} />
+            Refresh
+          </button>
+          <button 
+            className="btn btn-secondary"
+            onClick={handleExportCSV}
+            title="Export customers to CSV"
+          >
+            <DownloadIcon size={16} />
+            Export CSV
+          </button>
         </div>
       </div>
 

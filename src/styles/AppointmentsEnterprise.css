@@ -53,6 +53,13 @@
   gap: var(--spacing-md);
 }
 
+.btn-search-appointments {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  white-space: nowrap;
+}
+
 .time-cell {
   display: flex;
   flex-direction: column;

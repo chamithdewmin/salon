@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { XIcon, PlusIcon } from './icons/Icons'
+import { XIcon, PlusIcon, SearchIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
 import '../styles/StaffEnterprise.css'
@@ -8,6 +8,8 @@ import '../styles/GlobalEnterprise.css'
 function EnterpriseStaff() {
   const { success, error, info } = useNotification()
   const [staff, setStaff] = useState([])
+  const [filteredStaff, setFilteredStaff] = useState([])
+  const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
@@ -23,8 +25,12 @@ function EnterpriseStaff() {
     loadStaff()
   }, [])
 
+  useEffect(() => {
+    filterStaff()
+  }, [staff, searchQuery])
+
   const loadStaff = () => {
-    setStaff([
+    const staffData = [
       {
         id: 1,
         name: 'John Smith',
@@ -47,7 +53,24 @@ function EnterpriseStaff() {
         commission: 40,
         totalEarnings: 32000,
       },
-    ])
+    ]
+    setStaff(staffData)
+  }
+
+  const filterStaff = () => {
+    if (!searchQuery.trim()) {
+      setFilteredStaff(staff)
+      return
+    }
+
+    const query = searchQuery.toLowerCase().trim()
+    const filtered = staff.filter(member =>
+      member.name.toLowerCase().includes(query) ||
+      member.phone.includes(query) ||
+      member.email.toLowerCase().includes(query) ||
+      member.role.toLowerCase().includes(query)
+    )
+    setFilteredStaff(filtered)
   }
 
   const handleSubmit = (e) => {
@@ -95,12 +118,24 @@ function EnterpriseStaff() {
         <p className="page-subtitle">Add, edit, and manage staff members and their details.</p>
       </div>
       <div className="page-header-actions">
+        <div className="search-container">
+          <SearchIcon className="search-icon" size={16} />
+          <input
+            type="text"
+            className="input search-input"
+            placeholder="Search by name & date..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
         <button
           className="btn btn-primary"
           onClick={() => {
+            playSoundIfEnabled('click')
             setShowForm(true)
             setFormData({ name: '', phone: '', email: '', role: '', nic: '', address: '' })
             setEditingId(null)
+            info('Creating new staff member')
           }}
         >
           <PlusIcon size={16} style={{ marginRight: '4px' }} />
@@ -201,7 +236,12 @@ function EnterpriseStaff() {
       )}
 
       <div className="staff-grid">
-        {staff.map(member => (
+        {filteredStaff.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-secondary)', gridColumn: '1 / -1' }}>
+            {searchQuery ? 'No staff members found matching your search.' : 'No staff members found.'}
+          </div>
+        ) : (
+          filteredStaff.map(member => (
           <div key={member.id} className="staff-card-enterprise card">
             <div className="staff-card-header">
               <h4 className="staff-card-name">{member.name}</h4>
@@ -240,7 +280,8 @@ function EnterpriseStaff() {
               </button>
             </div>
           </div>
-        ))}
+        ))
+        )}
       </div>
     </div>
   )

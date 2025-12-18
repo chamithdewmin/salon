@@ -16,9 +16,10 @@ export const NotificationProvider = ({ children }) => {
   const { notifications: notificationsEnabled } = useTheme()
   const [notifications, setNotifications] = useState([])
 
-  const showNotification = useCallback((message, type = 'info', duration = 3000) => {
+  const showNotification = useCallback((message, type = 'info', duration = 2000) => {
     // Only show notification if enabled in settings
-    if (!notificationsEnabled) {
+    // Always allow error notifications for important feedback
+    if (!notificationsEnabled && type !== 'error') {
       return null
     }
 
@@ -34,19 +35,19 @@ export const NotificationProvider = ({ children }) => {
     setNotifications((prev) => prev.filter((notification) => notification.id !== id))
   }, [])
 
-  const success = useCallback((message, duration = 3000) => {
+  const success = useCallback((message, duration = 2000) => {
     return showNotification(message, 'success', duration)
   }, [showNotification])
 
-  const error = useCallback((message, duration = 3000) => {
+  const error = useCallback((message, duration = 2000) => {
     return showNotification(message, 'error', duration)
   }, [showNotification])
 
-  const info = useCallback((message, duration = 3000) => {
+  const info = useCallback((message, duration = 2000) => {
     return showNotification(message, 'info', duration)
   }, [showNotification])
 
-  const warning = useCallback((message, duration = 3000) => {
+  const warning = useCallback((message, duration = 2000) => {
     return showNotification(message, 'warning', duration)
   }, [showNotification])
 

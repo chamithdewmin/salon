@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { XIcon, EditIcon, TrashIcon, PlusIcon } from './icons/Icons'
+import { XIcon, EditIcon, TrashIcon, PlusIcon, SearchIcon } from './icons/Icons'
 import { playSoundIfEnabled } from '../services/soundService'
 import { useNotification } from '../context/NotificationContext'
 import '../styles/ServicesEnterprise.css'
@@ -8,6 +8,8 @@ import '../styles/GlobalEnterprise.css'
 function EnterpriseServices() {
   const { success, error, info } = useNotification()
   const [services, setServices] = useState([])
+  const [filteredServices, setFilteredServices] = useState([])
+  const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({ name: '', price: '', category: '' })
   const [editingId, setEditingId] = useState(null)
@@ -16,14 +18,34 @@ function EnterpriseServices() {
     loadServices()
   }, [])
 
+  useEffect(() => {
+    filterServices()
+  }, [services, searchQuery])
+
   const loadServices = () => {
-    setServices([
+    const servicesData = [
       { id: 1, name: 'Haircut', price: 500, category: 'Hair' },
       { id: 2, name: 'Beard Trim', price: 300, category: 'Beard' },
       { id: 3, name: 'Hair Wash', price: 200, category: 'Hair' },
       { id: 4, name: 'Styling', price: 800, category: 'Hair' },
       { id: 5, name: 'Facial', price: 1200, category: 'Facial' },
-    ])
+    ]
+    setServices(servicesData)
+  }
+
+  const filterServices = () => {
+    if (!searchQuery.trim()) {
+      setFilteredServices(services)
+      return
+    }
+
+    const query = searchQuery.toLowerCase().trim()
+    const filtered = services.filter(service =>
+      service.name.toLowerCase().includes(query) ||
+      service.category.toLowerCase().includes(query) ||
+      service.price.toString().includes(query)
+    )
+    setFilteredServices(filtered)
   }
 
   const handleSubmit = (e) => {
@@ -71,12 +93,24 @@ function EnterpriseServices() {
         <p className="page-subtitle">Manage your salon services, pricing, and categories.</p>
       </div>
       <div className="page-header-actions">
+        <div className="search-container">
+          <SearchIcon className="search-icon" size={16} />
+          <input
+            type="text"
+            className="input search-input"
+            placeholder="Search by name & date..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
         <button
           className="btn btn-primary"
           onClick={() => {
+            playSoundIfEnabled('click')
             setShowForm(true)
             setFormData({ name: '', price: '', category: '' })
             setEditingId(null)
+            info('Creating new service')
           }}
         >
           <PlusIcon size={16} style={{ marginRight: '4px' }} />
@@ -152,7 +186,9 @@ function EnterpriseServices() {
       <div className="card">
         <div className="card-header">
           <h3 className="card-title">All Services</h3>
-          <span className="card-subtitle">{services.length} services</span>
+          <span className="card-subtitle">
+            {filteredServices.length} {searchQuery ? 'filtered' : 'total'} services
+          </span>
         </div>
         <div className="card-body">
           <table className="table">
@@ -165,7 +201,14 @@ function EnterpriseServices() {
               </tr>
             </thead>
             <tbody>
-              {services.map(service => (
+              {filteredServices.length === 0 ? (
+                <tr>
+                  <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-secondary)' }}>
+                    {searchQuery ? 'No services found matching your search.' : 'No services found.'}
+                  </td>
+                </tr>
+              ) : (
+                filteredServices.map(service => (
                 <tr key={service.id}>
                   <td>
                     <div className="table-cell-primary">{service.name}</div>
@@ -195,7 +238,8 @@ function EnterpriseServices() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>

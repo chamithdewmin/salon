@@ -45,6 +45,8 @@
   --color-primary: #1a1a1a;
   --color-primary-hover: #262626;
   --color-primary-dark: #1a1a1a;
+  --color-primary-green: #00FF00;
+  --color-primary-green-hover: #00E600;
   
   /* Typography */
   --font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
@@ -85,10 +87,10 @@
 /* Dark Mode Theme - Black and Dark Green */
 [data-theme="dark"] {
   /* Dark Green Accent */
-  --color-dark-green: #0d4d2d;
-  --color-dark-green-light: #1a6b3a;
-  --color-dark-green-lighter: #2d8a4f;
-  --color-dark-green-accent: #22c55e;
+  --color-dark-green: #006600;
+  --color-dark-green-light: #008000;
+  --color-dark-green-lighter: #00a000;
+  --color-dark-green-accent: #00b300;
   
   /* Theme-aware colors - Dark Mode */
   --color-bg-primary: #0a0a0a;
@@ -100,9 +102,11 @@
   --color-border: #262626;
   --color-card-bg: #1a1a1a;
   --color-input-bg: #121212;
-  --color-primary: #1a6b3a;
-  --color-primary-hover: #2d8a4f;
-  --color-primary-dark: #0d4d2d;
+  --color-primary: #19b319;
+  --color-primary-hover: #00a000;
+  --color-primary-dark: #006600;
+  --color-primary-green: #00FF00;
+  --color-primary-green-hover: #00E600;
   
   /* Status Colors - Dark Mode (brighter for visibility) */
   --color-success: #22c55e;
@@ -216,6 +220,23 @@ body {
   border-color: var(--color-primary);
 }
 
+/* Light mode primary button - bright green with black text */
+[data-theme="light"] .btn-primary {
+  background-color: #00FF00;
+  color: #000000;
+  border-color: #00FF00;
+}
+
+[data-theme="light"] .btn-primary svg,
+[data-theme="light"] .btn-primary .PlusIcon {
+  color: #000000 !important;
+}
+
+.btn-primary svg,
+.btn-primary .PlusIcon {
+  color: var(--color-white) !important;
+}
+
 .btn-primary:hover {
   background-color: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
@@ -223,15 +244,23 @@ body {
   box-shadow: var(--shadow-md);
 }
 
-[data-theme="light"] .btn-primary {
-  background-color: var(--color-charcoal);
-  border-color: var(--color-charcoal);
+/* Light mode primary button hover */
+[data-theme="light"] .btn-primary:hover {
+  background-color: #00E600;
+  border-color: #00E600;
+  box-shadow: 0 4px 6px -1px rgba(0, 255, 0, 0.3), 0 2px 4px -1px rgba(0, 255, 0, 0.2);
 }
 
-[data-theme="light"] .btn-primary:hover {
-  background-color: var(--color-gray-800);
-  border-color: var(--color-gray-800);
+[data-theme="light"] .btn-primary:hover svg,
+[data-theme="light"] .btn-primary:hover .PlusIcon {
+  color: #000000 !important;
 }
+
+.btn-primary:hover svg,
+.btn-primary:hover .PlusIcon {
+  color: var(--color-white) !important;
+}
+
 
 .btn-primary:active {
   transform: translateY(0);
@@ -554,5 +583,41 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .shadow-md {
   box-shadow: var(--shadow-md);
+}
+
+/* Compact Mode */
+[data-compact="true"] {
+  --spacing-xs: 3px;
+  --spacing-sm: 6px;
+  --spacing-md: 12px;
+  --spacing-lg: 18px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 36px;
+  --spacing-3xl: 48px;
+}
+
+[data-compact="true"] .card-header,
+[data-compact="true"] .card-body {
+  padding: var(--spacing-md);
+}
+
+[data-compact="true"] .btn {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+[data-compact="true"] .table th,
+[data-compact="true"] .table td {
+  padding: 10px 12px;
+}
+
+/* Animations Control */
+[data-animations="false"] *,
+[data-animations="false"] *::before,
+[data-animations="false"] *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
 }
 

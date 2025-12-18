@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts'
 import { useTheme } from '../context/ThemeContext'
@@ -22,11 +22,9 @@ function EnterpriseDashboard() {
   const [serviceData, setServiceData] = useState([])
   const [recentTransactions, setRecentTransactions] = useState([])
 
-  // Theme-aware colors
+  // Theme-aware colors - using green theme
   const isDark = theme === 'dark'
-  const COLORS = isDark 
-    ? ['#1a6b3a', '#2d8a4f', '#22c55e', '#4ade80'] // Dark green shades
-    : ['#171717', '#404040', '#737373', '#a3a3a3'] // Gray shades
+  const COLORS = ['#008000', '#00a000', '#00b300', '#22c55e'] // Green theme shades
   
   const chartColors = {
     grid: isDark ? '#262626' : '#e5e5e5',
@@ -51,13 +49,14 @@ function EnterpriseDashboard() {
     })
 
     setRevenueData([
-      { day: 'Mon', revenue: 8500 },
-      { day: 'Tue', revenue: 10200 },
-      { day: 'Wed', revenue: 9800 },
-      { day: 'Thu', revenue: 11200 },
-      { day: 'Fri', revenue: 14500 },
-      { day: 'Sat', revenue: 16800 },
-      { day: 'Sun', revenue: 12500 },
+      { name: 'Week 1', revenue: 342 },
+      { name: 'Week 2', revenue: 876 },
+      { name: 'Week 3', revenue: 512 },
+      { name: 'Week 4', revenue: 629 },
+      { name: 'Week 5', revenue: 458 },
+      { name: 'Week 6', revenue: 781 },
+      { name: 'Week 7', revenue: 394 },
+      { name: 'Week 8', revenue: 925 },
     ])
 
     setServiceData([
@@ -98,7 +97,7 @@ function EnterpriseDashboard() {
       icon: CalendarIcon,
     },
     {
-      title: 'Walk-ins',
+      title: 'Walk-Ins',
       value: stats.walkIns.toString(),
       change: 'Today',
       trend: 'neutral',
@@ -110,7 +109,7 @@ function EnterpriseDashboard() {
     <div className="enterprise-dashboard">
       <div className="page-header-section">
         <h1 className="page-title">Dashboard</h1>
-        <p className="page-subtitle">Welcome back! Here's your email and user overview.</p>
+        <p className="page-subtitle">Welcome back! Here's your overview.</p>
       </div>
       <div className="dashboard-stats">
         {statCards.map((card, index) => {
@@ -125,6 +124,8 @@ function EnterpriseDashboard() {
               </div>
               <div className="stat-card-value">{card.value}</div>
               <div className={`stat-card-change ${card.trend}`}>
+                {card.trend === 'up' && <span>↑</span>}
+                {card.trend === 'down' && <span>↓</span>}
                 {card.change}
               </div>
             </div>
@@ -135,23 +136,41 @@ function EnterpriseDashboard() {
       <div className="dashboard-charts">
         <div className="chart-card-enterprise">
           <div className="chart-header">
-            <h3 className="chart-title">Weekly Revenue</h3>
-            <span className="chart-subtitle">Last 7 days</span>
+            <div>
+              <h3 className="chart-title">Weekly Revenue</h3>
+              <p className="chart-subtitle">Visualize your weekly revenue data</p>
+              <div className="chart-value-with-badge">
+                <span className="chart-main-value">
+                  {revenueData.reduce((sum, item) => sum + item.revenue, 0).toLocaleString()}
+                </span>
+                <span className="chart-badge-success">
+                  <span className="chart-badge-icon">↑</span>
+                  <span>36%</span>
+                </span>
+              </div>
+            </div>
           </div>
           <div className="chart-content">
             <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={revenueData}>
-                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
-                <XAxis 
-                  dataKey="day" 
-                  stroke={chartColors.axis} 
-                  tick={{ fill: chartColors.axis, fontSize: 12 }} 
+              <BarChart data={revenueData}>
+                <CartesianGrid 
+                  vertical={false} 
+                  stroke={chartColors.grid} 
+                  strokeDasharray="3 3" 
                 />
                 <YAxis 
-                  stroke={chartColors.axis} 
-                  tick={{ fill: chartColors.axis, fontSize: 12 }} 
+                  tick={{ fill: chartColors.axis, fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <XAxis 
+                  dataKey="name" 
+                  tick={{ fill: chartColors.axis, fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
                 />
                 <Tooltip
+                  cursor={{ fill: chartColors.tooltipBg, opacity: 0.1 }}
                   contentStyle={{
                     backgroundColor: chartColors.tooltipBg,
                     border: `1px solid ${chartColors.tooltipBorder}`,
@@ -161,15 +180,12 @@ function EnterpriseDashboard() {
                   }}
                   labelStyle={{ color: chartColors.tooltipText }}
                 />
-                <Line
-                  type="monotone"
+                <Bar
                   dataKey="revenue"
-                  stroke={chartColors.line}
-                  strokeWidth={2}
-                  dot={{ fill: chartColors.line, r: 4 }}
-                  activeDot={{ r: 6, fill: chartColors.line }}
+                  fill="#008000"
+                  radius={[4, 4, 0, 0]}
                 />
-              </LineChart>
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -177,7 +193,6 @@ function EnterpriseDashboard() {
         <div className="chart-card-enterprise">
           <div className="chart-header">
             <h3 className="chart-title">Service Distribution</h3>
-            <span className="chart-subtitle">This month</span>
           </div>
           <div className="chart-content">
             <ResponsiveContainer width="100%" height={280}>
@@ -221,48 +236,6 @@ function EnterpriseDashboard() {
         </div>
       </div>
 
-      <div className="dashboard-tables">
-        <div className="table-card-enterprise">
-          <div className="table-header">
-            <h3 className="table-title">Recent Transactions</h3>
-            <button className="btn-ghost btn-sm">View All</button>
-          </div>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Service</th>
-                <th>Amount</th>
-                <th>Time</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentTransactions.map((transaction) => (
-                <tr key={transaction.id}>
-                  <td>
-                    <div className="table-cell-primary">{transaction.customer}</div>
-                  </td>
-                  <td>
-                    <div className="table-cell-secondary">{transaction.service}</div>
-                  </td>
-                  <td>
-                    <div className="table-cell-primary">Rs. {transaction.amount}</div>
-                  </td>
-                  <td>
-                    <div className="table-cell-secondary">{transaction.time}</div>
-                  </td>
-                  <td>
-                    <span className={`badge badge-${transaction.status === 'completed' ? 'success' : 'warning'}`}>
-                      {transaction.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
     </div>
   )
 }

@@ -215,76 +215,87 @@ function SalaryCalculator() {
           </div>
         </div>
 
-        {salaryData && (
-          <div className="salary-results">
-            <div className="salary-summary card">
-              <div className="card-header">
-                <div>
-                  <h2 className="card-title">Salary Summary</h2>
-                  <p className="card-subtitle">Total income and appointments for selected period</p>
-                </div>
-              </div>
-              
-              <div className="card-body">
-                <div className="summary-info">
-                  <div className="info-card">
-                    <div className="info-label">Staff Member</div>
-                    <div className="info-value">{salaryData.staffName}</div>
-                  </div>
-                  <div className="info-card">
-                    <div className="info-label">Period</div>
-                    <div className="info-value">
-                      {new Date(salaryData.period.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - {new Date(salaryData.period.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="salary-stats">
-                  <div className="stat-card">
-                    <div className="stat-icon">💰</div>
-                    <div className="stat-content">
-                      <div className="stat-label">Total Income (Staff)</div>
-                      <div className="stat-value">Rs. {salaryData.totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                      <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginTop: '4px' }}>
-                        50% of Rs. {salaryData.totalServicesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </div>
-                  </div>
-                </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">📅</div>
-                    <div className="stat-content">
-                      <div className="stat-label">Total Appointments</div>
-                      <div className="stat-value">{salaryData.totalAppointments}</div>
-                </div>
-              </div>
-            </div>
-
-                {salaryData.totalServicesValue > 0 && isAdmin && (
-                  <div className="revenue-breakdown" style={{
-                    marginTop: '24px',
-                    padding: '16px',
-                    backgroundColor: 'var(--color-bg-tertiary)',
-                    borderRadius: '8px',
-                    border: '1px solid var(--color-border)'
-                  }}>
-                    <h4 style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 600 }}>Revenue Breakdown</h4>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+        <div className="salary-results-wrapper">
+          {salaryData ? (
+            <div className="salary-results">
+              <div className="salary-summary card">
+                <div className="card-header">
                   <div>
-                        <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginBottom: '4px' }}>Total Service Value</div>
-                        <div style={{ fontSize: '18px', fontWeight: 600 }}>Rs. {salaryData.totalServicesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                  </div>
-                      <div>
-                        <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginBottom: '4px' }}>Salon Owner Share (50%)</div>
-                        <div style={{ fontSize: '18px', fontWeight: 600 }}>Rs. {salaryData.salonOwnerEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    <h2 className="card-title">Salary Summary</h2>
+                    <p className="card-subtitle">Total income and appointments for selected period</p>
                   </div>
                 </div>
-              </div>
-            )}
+                
+                <div className="card-body">
+                  <div className="summary-info">
+                    <div className="info-card">
+                      <div className="info-label">Staff Member</div>
+                      <div className="info-value">{salaryData.staffName}</div>
+                    </div>
+                    <div className="info-card">
+                      <div className="info-label">Period</div>
+                      <div className="info-value">
+                        {new Date(salaryData.period.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - {new Date(salaryData.period.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="salary-stats">
+                    <div className="stat-card">
+                      <div className="stat-icon">💰</div>
+                      <div className="stat-content">
+                        <div className="stat-label">Total Income (Staff)</div>
+                        <div className="stat-value">Rs. {salaryData.totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginTop: '4px' }}>
+                          50% of Rs. {salaryData.totalServicesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="stat-card">
+                      <div className="stat-icon">📅</div>
+                      <div className="stat-content">
+                        <div className="stat-label">Total Appointments</div>
+                        <div className="stat-value">{salaryData.totalAppointments}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {salaryData.totalServicesValue > 0 && isAdmin && (
+                    <div className="revenue-breakdown" style={{
+                      marginTop: '24px',
+                      padding: '16px',
+                      backgroundColor: 'var(--color-bg-tertiary)',
+                      borderRadius: '8px',
+                      border: '1px solid var(--color-border)'
+                    }}>
+                      <h4 style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 600 }}>Revenue Breakdown</h4>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                        <div>
+                          <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginBottom: '4px' }}>Total Service Value</div>
+                          <div style={{ fontSize: '18px', fontWeight: 600 }}>Rs. {salaryData.totalServicesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', marginBottom: '4px' }}>Salon Owner Share (50%)</div>
+                          <div style={{ fontSize: '18px', fontWeight: 600 }}>Rs. {salaryData.salonOwnerEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-
-          </div>
-        )}
+          ) : (
+            <div className="salary-placeholder card">
+              <div className="card-body" style={{ textAlign: 'center', padding: 'var(--spacing-3xl)' }}>
+                <div style={{ fontSize: '48px', marginBottom: 'var(--spacing-md)', opacity: 0.3 }}>💰</div>
+                <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 'var(--spacing-sm)' }}>Salary Calculation</h3>
+                <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>
+                  Select staff member and date range, then click "Calculate Salary" to view results here.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

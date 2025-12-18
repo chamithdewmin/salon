@@ -19,7 +19,7 @@ svg {
 [data-theme="dark"] .header-icon-btn svg,
 [data-theme="dark"] .btn-ghost svg,
 [data-theme="dark"] .action-buttons svg,
-[data-theme="dark"] button svg:not(.nav-item.active svg) {
+[data-theme="dark"] button svg:not(.nav-item.active svg):not(.btn-primary svg) {
   color: var(--color-text-secondary) !important;
 }
 
@@ -30,8 +30,14 @@ svg {
 [data-theme="dark"] .header-icon-btn:hover svg,
 [data-theme="dark"] .btn-ghost:hover svg,
 [data-theme="dark"] .action-buttons button:hover svg,
-[data-theme="dark"] button:hover svg {
+[data-theme="dark"] button:hover svg:not(.btn-primary:hover svg) {
   color: var(--color-text-primary) !important;
+}
+
+/* Ensure primary button icons stay white in dark mode */
+[data-theme="dark"] .btn-primary svg,
+[data-theme="dark"] .btn-primary:hover svg {
+  color: var(--color-white) !important;
 }
 
 [data-theme="dark"] .nav-item.active .nav-item-icon {
@@ -41,12 +47,22 @@ svg {
 /* Button icons - ensure proper spacing and visibility */
 button svg,
 .btn svg,
-.btn-primary svg,
 .btn-secondary svg,
 .btn-ghost svg {
   color: inherit;
   transition: color var(--transition-base);
   flex-shrink: 0;
+}
+
+/* Primary button icons - always white */
+.btn-primary svg {
+  color: var(--color-white) !important;
+  transition: color var(--transition-base);
+  flex-shrink: 0;
+}
+
+.btn-primary:hover svg {
+  color: var(--color-white) !important;
 }
 
 /* Action button icons */

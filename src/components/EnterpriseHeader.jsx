@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { CalendarIcon, BellIcon, SunIcon, MoonIcon, TourIcon } from './icons/Icons'
+import { CalendarIcon, BellIcon, SunIcon, MoonIcon, TourIcon, SearchIcon, UserIcon } from './icons/Icons'
 import { useTheme } from '../context/ThemeContext'
 import { useGuidedTour } from '../context/GuidedTourContext'
 import { playSoundIfEnabled } from '../services/soundService'
@@ -11,25 +11,29 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
   const { theme, toggleTheme } = useTheme()
   const { startTour } = useGuidedTour()
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   return (
     <div className="top-header">
       <div className="header-left">
-        <h1 className="header-title">{pageTitle}</h1>
+        <div className="header-search">
+          <SearchIcon className="header-search-icon" size={18} />
+          <input
+            type="text"
+            placeholder="Search email, appearance, notifications..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
       </div>
 
       <div className="header-right">
-        <button
-          className="guided-tour-header-btn"
-          data-tour="guided-tour-btn"
-          onClick={() => {
-            playSoundIfEnabled('click')
-            startTour()
-          }}
-          title="Start Guided Tour"
+        <button 
+          className="header-icon-btn"
+          data-tour="notifications"
+          title="Notifications"
         >
-          <TourIcon size={16} />
-          <span>Guided Tour</span>
+          <BellIcon size={18} />
         </button>
         <button 
           className="header-icon-btn" 
@@ -47,20 +51,11 @@ function EnterpriseHeader({ pageTitle = 'Dashboard' }) {
         >
           <CalendarIcon size={18} />
         </button>
-        <button 
-          className="header-icon-btn"
-          data-tour="notifications"
-          title="Notifications"
-        >
-          <BellIcon size={18} />
-          <span className="badge"></span>
-        </button>
         <div className="user-profile" data-tour="user-profile">
-          <div className="user-avatar">A</div>
-          <div className="user-info">
-            <div className="user-name">Admin</div>
-            <div className="user-role">Manager</div>
+          <div className="user-avatar">
+            <UserIcon size={20} />
           </div>
+          <div className="user-name">Administrator</div>
         </div>
       </div>
       

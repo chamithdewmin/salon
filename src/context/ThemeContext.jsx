@@ -38,6 +38,20 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     // Initialize theme on mount
     document.documentElement.setAttribute('data-theme', theme)
+    
+    // Initialize compact mode
+    if (settings.compactMode) {
+      document.documentElement.setAttribute('data-compact', 'true')
+    } else {
+      document.documentElement.removeAttribute('data-compact')
+    }
+    
+    // Initialize animations
+    if (settings.animationsEnabled) {
+      document.documentElement.setAttribute('data-animations', 'true')
+    } else {
+      document.documentElement.setAttribute('data-animations', 'false')
+    }
   }, [])
 
   useEffect(() => {
@@ -51,6 +65,20 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem('appSettings', JSON.stringify(settings))
+    
+    // Apply compact mode
+    if (settings.compactMode) {
+      document.documentElement.setAttribute('data-compact', 'true')
+    } else {
+      document.documentElement.removeAttribute('data-compact')
+    }
+    
+    // Apply animations
+    if (settings.animationsEnabled) {
+      document.documentElement.setAttribute('data-animations', 'true')
+    } else {
+      document.documentElement.setAttribute('data-animations', 'false')
+    }
   }, [settings])
 
   const toggleTheme = () => {

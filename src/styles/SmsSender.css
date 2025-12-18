@@ -53,8 +53,8 @@
 .btn-primary {
   width: 100%;
   padding: 12px;
-  background-color: #2ea043;
-  color: #ffffff;
+  background-color: #00FF00;
+  color: #000000;
   border: none;
   border-radius: 5px;
   font-weight: bold;
@@ -63,6 +63,7 @@
 }
 
 .btn-primary:hover {
-  background-color: #1b5e20;
+  background-color: #00E600;
+  box-shadow: 0 4px 6px -1px rgba(0, 255, 0, 0.3);
 }
 

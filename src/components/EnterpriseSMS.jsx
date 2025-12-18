@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { sendSms } from '../services/smsService'
-import { EditIcon, XIcon } from './icons/Icons'
+import { useNotification } from '../context/NotificationContext'
+import { EditIcon, XIcon, SearchIcon, PlusIcon } from './icons/Icons'
 import '../styles/SMSEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseSMS() {
+  const { showNotification } = useNotification()
   const [customers, setCustomers] = useState([])
   const [selectedCustomerIds, setSelectedCustomerIds] = useState([])
   const [selectAll, setSelectAll] = useState(false)
@@ -18,20 +20,38 @@ function EnterpriseSMS() {
     loadCustomers()
   }, [])
 
-  const loadCustomers = () => {
-    setCustomers([
-      { id: 1, name: 'John Doe', phone: '0771234567' },
-      { id: 2, name: 'Jane Smith', phone: '0772345678' },
-      { id: 3, name: 'Bob Johnson', phone: '0773456789' },
-      { id: 4, name: 'Alice Brown', phone: '0774567890' },
-      { id: 5, name: 'Charlie Wilson', phone: '0775678901' },
-    ])
+  const loadCustomers = async () => {
+    try {
+      // TODO: Replace with actual API call
+      // const data = await customersAPI.getAll()
+      // setCustomers(data)
+      
+      // Mock data - showing all contacts
+      const mockCustomers = [
+        { id: 1, name: 'John Doe', phone: '0771234567' },
+        { id: 2, name: 'Jane Smith', phone: '0772345678' },
+        { id: 3, name: 'Bob Johnson', phone: '0773456789' },
+        { id: 4, name: 'Alice Brown', phone: '0774567890' },
+        { id: 5, name: 'Charlie Wilson', phone: '0775678901' },
+        { id: 6, name: 'David Lee', phone: '0776789012' },
+        { id: 7, name: 'Emma Davis', phone: '0777890123' },
+        { id: 8, name: 'Frank Miller', phone: '0778901234' },
+        { id: 9, name: 'Grace Taylor', phone: '0779012345' },
+        { id: 10, name: 'Henry White', phone: '0770123456' },
+      ]
+      setCustomers(mockCustomers)
+    } catch (error) {
+      console.error('Error loading customers:', error)
+      showNotification('Error loading customers', 'error')
+    }
   }
 
-  const filteredCustomers = customers.filter(customer =>
-    customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    customer.phone.includes(searchTerm)
-  )
+  const filteredCustomers = searchTerm.trim() 
+    ? customers.filter(customer =>
+        customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        customer.phone.includes(searchTerm)
+      )
+    : customers
 
   const handleSelectAll = (checked) => {
     setSelectAll(checked)
@@ -51,7 +71,7 @@ function EnterpriseSMS() {
       } else {
         const updated = [...prev, customerId]
         // Check if all filtered customers are selected
-        if (updated.length === filteredCustomers.length) {
+        if (updated.length === filteredCustomers.length && filteredCustomers.length > 0) {
           setSelectAll(true)
         }
         return updated
@@ -61,6 +81,11 @@ function EnterpriseSMS() {
 
   const handleAddManualNumber = () => {
     setManualNumbers([...manualNumbers, ''])
+  }
+
+  const handleAddManualNumberAndFocus = () => {
+    setManualNumbers([...manualNumbers, ''])
+    // Focus will be handled by the input's autoFocus
   }
 
   const handleManualNumberChange = (index, value) => {
@@ -290,7 +315,7 @@ function EnterpriseSMS() {
               <label className="form-label">Message</label>
               <textarea
                 className="input"
-                rows="10"
+                rows="5"
                 placeholder="Enter your message..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -328,43 +353,77 @@ function EnterpriseSMS() {
             <span className="card-subtitle">{selectedRecipients.length} selected</span>
           </div>
           <div className="card-body">
-            <div className="form-group">
-              <input
-                type="text"
-                className="input"
-                placeholder="Search customers..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+            <div className="recipients-search-section">
+              <div className="search-input-wrapper">
+                <SearchIcon size={18} className="search-icon" />
+                <input
+                  type="text"
+                  className="input search-input"
+                  placeholder="Search by name or phone number..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    className="clear-search-btn"
+                    onClick={() => setSearchTerm('')}
+                    title="Clear search"
+                  >
+                    <XIcon size={16} />
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="customers-selection">
               <div className="select-all-row">
-                <label className="checkbox-label">
+                <label className="checkbox-label select-all-toggle">
                   <input
                     type="checkbox"
-                    checked={selectAll}
+                    checked={selectAll && filteredCustomers.length > 0}
                     onChange={(e) => handleSelectAll(e.target.checked)}
+                    disabled={filteredCustomers.length === 0}
                   />
-                  <span>Select All ({filteredCustomers.length})</span>
+                  <span className="select-all-text">
+                    Select All ({filteredCustomers.length} {filteredCustomers.length === 1 ? 'contact' : 'contacts'})
+                  </span>
                 </label>
+                {filteredCustomers.length > 0 && (
+                  <span className="selected-count">
+                    {selectedCustomerIds.filter(id => filteredCustomers.some(c => c.id === id)).length} selected
+                  </span>
+                )}
               </div>
 
-              <div className="customers-list">
-                {filteredCustomers.map(customer => (
-                  <label key={customer.id} className="customer-checkbox-item">
-                    <input
-                      type="checkbox"
-                      checked={selectedCustomerIds.includes(customer.id)}
-                      onChange={() => handleCustomerToggle(customer.id)}
-                    />
-                    <div className="customer-info">
-                      <span className="customer-name">{customer.name}</span>
-                      <span className="customer-phone">{customer.phone}</span>
-                    </div>
-                  </label>
-                ))}
-              </div>
+              {filteredCustomers.length === 0 ? (
+                <div className="no-contacts-found">
+                  <p>No contacts found matching "{searchTerm}"</p>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setSearchTerm('')}
+                  >
+                    Clear Search
+                  </button>
+                </div>
+              ) : (
+                <div className="customers-list">
+                  {filteredCustomers.map(customer => (
+                    <label key={customer.id} className="customer-checkbox-item">
+                      <input
+                        type="checkbox"
+                        checked={selectedCustomerIds.includes(customer.id)}
+                        onChange={() => handleCustomerToggle(customer.id)}
+                      />
+                      <div className="customer-info">
+                        <span className="customer-name">{customer.name}</span>
+                        <span className="customer-phone">{customer.phone}</span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="manual-numbers-section">
@@ -372,32 +431,37 @@ function EnterpriseSMS() {
                 <h4>Or Add Phone Numbers Manually</h4>
                 <button
                   type="button"
-                  className="btn-ghost btn-sm"
-                  onClick={handleAddManualNumber}
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleAddManualNumberAndFocus}
                 >
-                  + Add Number
+                  <PlusIcon size={16} />
+                  <span>Add Number</span>
                 </button>
               </div>
-              {manualNumbers.map((number, index) => (
-                <div key={index} className="manual-number-row">
-                  <input
-                    type="text"
-                    className="input"
-                    placeholder="Enter phone number"
-                    value={number}
-                    onChange={(e) => handleManualNumberChange(index, e.target.value)}
-                  />
-                  {manualNumbers.length > 1 && (
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
-                      onClick={() => handleRemoveManualNumber(index)}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-              ))}
+              <div className="manual-numbers-list">
+                {manualNumbers.map((number, index) => (
+                  <div key={index} className="manual-number-row">
+                    <input
+                      type="tel"
+                      className="input"
+                      placeholder="Enter phone number (e.g., 0771234567)"
+                      value={number}
+                      onChange={(e) => handleManualNumberChange(index, e.target.value)}
+                      autoFocus={index === manualNumbers.length - 1 && number === ''}
+                    />
+                    {manualNumbers.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn-ghost btn-sm remove-number-btn"
+                        onClick={() => handleRemoveManualNumber(index)}
+                        title="Remove this number"
+                      >
+                        <XIcon size={16} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

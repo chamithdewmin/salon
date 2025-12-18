@@ -3,7 +3,8 @@
 .enterprise-dashboard {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xl);
+  gap: var(--spacing-lg);
+  margin-top: calc(var(--spacing-lg) * -0.3);
 }
 
 /* Stats Grid */
@@ -58,7 +59,7 @@
   align-items: center;
   justify-content: center;
   background-color: transparent;
-  border: 0.5px solid var(--color-white);
+  border: 1px solid var(--color-white);
   border-radius: var(--radius-md);
   flex-shrink: 0;
 }
@@ -76,23 +77,9 @@
   stroke-width: 2.5;
 }
 
-/* Light mode: Dark border with dark icon */
-[data-theme="light"] .stat-card-icon {
-  background-color: transparent;
-  border: 0.5px solid var(--color-gray-900);
-}
-
-[data-theme="light"] .stat-card-icon svg {
-  color: var(--color-gray-900);
-  stroke: var(--color-gray-900);
-  fill: var(--color-gray-900);
-  stroke-width: 2.5;
-}
-
-/* Dark mode: White border with white icon */
+/* Ensure white icon in dark mode */
 [data-theme="dark"] .stat-card-icon {
-  background-color: transparent;
-  border: 0.5px solid var(--color-white);
+  border-color: var(--color-white);
 }
 
 [data-theme="dark"] .stat-card-icon svg {
@@ -100,12 +87,18 @@
   stroke: var(--color-white) !important;
   fill: var(--color-white) !important;
   stroke-width: 2.5 !important;
-  fill-opacity: 1 !important;
 }
 
-[data-theme="dark"] .stat-card-icon svg * {
-  fill: var(--color-white) !important;
-  stroke: var(--color-white) !important;
+/* Light mode: Dark border and icon */
+[data-theme="light"] .stat-card-icon {
+  border-color: var(--color-gray-900);
+}
+
+[data-theme="light"] .stat-card-icon svg {
+  color: var(--color-gray-900) !important;
+  stroke: var(--color-gray-900) !important;
+  fill: var(--color-gray-900) !important;
+  stroke-width: 2.5 !important;
 }
 
 .stat-card-title {
@@ -152,10 +145,16 @@
 
 .stat-card-change.up {
   color: var(--color-success);
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .stat-card-change.down {
   color: var(--color-error);
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .stat-card-change.neutral {
@@ -190,7 +189,7 @@
 
 .chart-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   margin-bottom: var(--spacing-lg);
   padding-bottom: var(--spacing-md);
@@ -198,16 +197,51 @@
 }
 
 .chart-title {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 500;
   color: var(--color-text-primary);
   letter-spacing: -0.3px;
+  margin-bottom: var(--spacing-xs);
 }
 
 .chart-subtitle {
-  font-size: 13px;
-  color: var(--color-text-tertiary);
+  font-size: 14px;
+  color: var(--color-text-secondary);
   font-weight: 400;
+  margin-bottom: var(--spacing-sm);
+}
+
+.chart-value-with-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-sm);
+}
+
+.chart-main-value {
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  letter-spacing: -0.5px;
+}
+
+.chart-badge-success {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background-color: rgba(0, 128, 0, 0.1);
+  color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  height: fit-content;
+}
+
+.chart-badge-icon {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
 }
 
 .chart-content {
@@ -295,6 +329,18 @@
   font-size: 14px;
   color: var(--color-text-secondary);
   font-weight: 600;
+}
+
+/* Customer Growth Placeholder */
+.customer-growth-placeholder {
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  color: var(--color-text-tertiary);
+  font-size: 14px;
 }
 
 /* Tables */

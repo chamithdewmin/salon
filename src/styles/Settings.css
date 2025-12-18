@@ -215,6 +215,180 @@
   box-shadow: 0 0 0 3px rgba(26, 107, 58, 0.3);
 }
 
+.settings-item-danger {
+  background: rgba(239, 68, 68, 0.05);
+  border-left: 3px solid #ef4444;
+  padding-left: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+.settings-item-danger .settings-item-title {
+  color: #ef4444;
+}
+
+.settings-item-danger .settings-item-description {
+  color: var(--color-text-secondary);
+}
+
+.settings-item-danger .settings-item-description strong {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.btn-danger {
+  background-color: #ef4444;
+  color: var(--color-white);
+  border: 1px solid #ef4444;
+  transition: all var(--transition-base);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+}
+
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-theme="dark"] .settings-item-danger {
+  background: rgba(239, 68, 68, 0.1);
+  border-left-color: #ef4444;
+}
+
+[data-theme="dark"] .btn-danger {
+  background-color: #ef4444;
+  color: var(--color-white);
+}
+
+[data-theme="dark"] .btn-danger:hover:not(:disabled) {
+  background-color: #dc2626;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* Reset Data Modal */
+.reset-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-lg);
+  backdrop-filter: blur(4px);
+}
+
+.reset-modal {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 500px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: all var(--transition-base);
+}
+
+.reset-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.reset-modal-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ef4444;
+  margin: 0 0 var(--spacing-xs) 0;
+}
+
+.reset-modal-subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.reset-modal-body {
+  padding: var(--spacing-lg);
+}
+
+.reset-warning-box {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.reset-warning-box p {
+  font-size: 14px;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.reset-warning-box p:last-child {
+  margin-bottom: 0;
+  margin-top: var(--spacing-sm);
+  color: #ef4444;
+}
+
+.reset-warning-box ul {
+  margin: var(--spacing-sm) 0;
+  padding-left: var(--spacing-lg);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.reset-warning-box li {
+  margin-bottom: var(--spacing-xs);
+}
+
+.reset-warning-box strong {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.reset-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.reset-modal-body .form-group {
+  margin-bottom: 0;
+}
+
+.reset-modal-body .form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.reset-modal-body .input {
+  width: 100%;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .settings-container {
@@ -237,6 +411,23 @@
   }
 
   .settings-actions .btn {
+    width: 100%;
+  }
+
+  .settings-item-danger {
+    padding-left: var(--spacing-sm);
+  }
+
+  .reset-modal {
+    max-width: 100%;
+    margin: var(--spacing-md);
+  }
+
+  .reset-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .reset-modal-footer .btn {
     width: 100%;
   }
 }

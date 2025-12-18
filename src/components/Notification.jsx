@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { XIcon, CheckIcon } from './icons/Icons'
 import '../styles/Notification.css'
 
-const Notification = ({ message, type = 'info', onClose, duration = 3000 }) => {
+const Notification = ({ message, type = 'info', onClose, duration = 2000 }) => {
   useEffect(() => {
     if (duration > 0) {
       const timer = setTimeout(() => {
