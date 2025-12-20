@@ -52,8 +52,12 @@ function EnterpriseDashboard() {
         transactionsAPI.getAll('income', null, null, '')
       ])
       
-      if (dashboardRes.success && dashboardRes.data) {
-        const data = dashboardRes.data
+      console.log('Dashboard API Response:', dashboardRes)
+      console.log('Transactions API Response:', transactionsRes)
+      
+      if (dashboardRes && dashboardRes.success) {
+        const data = dashboardRes.data || {}
+        console.log('Dashboard Data:', data)
         setStats({
           dailyRevenue: data.monthlyRevenue || 0,
           monthlySales: data.monthlyRevenue || 0,
@@ -82,29 +86,43 @@ function EnterpriseDashboard() {
           setServiceData([])
         }
       } else {
+        console.warn('Dashboard API returned unsuccessful response:', dashboardRes)
         setStats({ dailyRevenue: 0, monthlySales: 0, appointments: 0, walkIns: 0 })
         setRevenueData([])
         setServiceData([])
       }
 
       // Load recent transactions
-      if (transactionsRes.success && transactionsRes.data) {
+      if (transactionsRes && transactionsRes.success) {
         const data = transactionsRes.data || []
+        console.log('Transactions Data:', data)
         const recent = Array.isArray(data) ? data.slice(0, 5).map(t => ({
           id: t.id,
           customer: t.customer_name || 'Walk-in',
           service: t.service_name || t.description || 'Service',
           amount: parseFloat(t.amount || 0),
-          time: new Date(t.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          time: t.created_at ? new Date(t.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '',
           status: 'completed',
         })) : []
+        console.log('Processed Recent Transactions:', recent)
         setRecentTransactions(recent)
       } else {
+        console.warn('Transactions API returned unsuccessful response:', transactionsRes)
         setRecentTransactions([])
       }
     } catch (err) {
       console.error('Error loading dashboard data:', err)
-      error('Failed to load dashboard data')
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load dashboard data: ' + (err.message || 'Unknown error'))
+      // Set empty data on error
+      setStats({ dailyRevenue: 0, monthlySales: 0, appointments: 0, walkIns: 0 })
+      setRevenueData([])
+      setServiceData([])
+      setRecentTransactions([])
     } finally {
       setLoading(false)
     }

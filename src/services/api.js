@@ -1,5 +1,5 @@
 // API Service Layer - Connected to PHP Backend
-const API_BASE_URL = 'https://magical.logozodev.com/backend/api'
+const API_BASE_URL = 'https://magical.logozodev.com/backend'
 
 // Helper function for API calls
 async function apiCall(endpoint, options = {}) {
@@ -106,18 +106,18 @@ export const servicesAPI = {
     if (search) params.append('search', search)
     if (category) params.append('category', category)
     const queryString = params.toString()
-    const url = queryString ? `/services.php?${queryString}` : '/services.php'
+    const url = queryString ? `/services_standalone.php?${queryString}` : '/services_standalone.php'
     return apiCall(url)
   },
-  add: (service) => apiCall('/services.php', {
+  add: (service) => apiCall('/services_standalone.php', {
     method: 'POST',
     body: JSON.stringify(service),
   }),
-  update: (id, service) => apiCall(`/services.php?id=${id}`, {
+  update: (id, service) => apiCall(`/services_standalone.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(service),
   }),
-  delete: (id) => apiCall(`/services.php?id=${id}`, { method: 'DELETE' }),
+  delete: (id) => apiCall(`/services_standalone.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Staff API
@@ -126,18 +126,18 @@ export const staffAPI = {
     const params = new URLSearchParams()
     if (search) params.append('search', search)
     const queryString = params.toString()
-    const url = queryString ? `/staff.php?${queryString}` : '/staff.php'
+    const url = queryString ? `/staff_standalone.php?${queryString}` : '/staff_standalone.php'
     return apiCall(url)
   },
-  add: (staff) => apiCall('/staff.php', {
+  add: (staff) => apiCall('/staff_standalone.php', {
     method: 'POST',
     body: JSON.stringify(staff),
   }),
-  update: (id, staff) => apiCall(`/staff.php?id=${id}`, {
+  update: (id, staff) => apiCall(`/staff_standalone.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(staff),
   }),
-  delete: (id) => apiCall(`/staff.php?id=${id}`, { method: 'DELETE' }),
+  delete: (id) => apiCall(`/staff_standalone.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Customers API
@@ -146,19 +146,19 @@ export const customersAPI = {
     const params = new URLSearchParams()
     if (search) params.append('search', search)
     const queryString = params.toString()
-    const url = queryString ? `/customers.php?${queryString}` : '/customers.php'
+    const url = queryString ? `/customers_standalone.php?${queryString}` : '/customers_standalone.php'
     return apiCall(url)
   },
-  getById: (id) => apiCall(`/customers.php?id=${id}`),
-  add: (customer) => apiCall('/customers.php', {
+  getById: (id) => apiCall(`/customers_standalone.php?id=${id}`),
+  add: (customer) => apiCall('/customers_standalone.php', {
     method: 'POST',
     body: JSON.stringify(customer),
   }),
-  update: (id, customer) => apiCall(`/customers.php?id=${id}`, {
+  update: (id, customer) => apiCall(`/customers_standalone.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(customer),
   }),
-  delete: (id) => apiCall(`/customers.php?id=${id}`, { method: 'DELETE' }),
+  delete: (id) => apiCall(`/customers_standalone.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Appointments API
@@ -169,18 +169,18 @@ export const appointmentsAPI = {
     if (filter) params.append('filter', filter)
     if (status) params.append('status', status)
     const queryString = params.toString()
-    const url = queryString ? `/appointments.php?${queryString}` : '/appointments.php'
+    const url = queryString ? `/appointments_standalone.php?${queryString}` : '/appointments_standalone.php'
     return apiCall(url)
   },
-  add: (appointment) => apiCall('/appointments.php', {
+  add: (appointment) => apiCall('/appointments_standalone.php', {
     method: 'POST',
     body: JSON.stringify(appointment),
   }),
-  update: (id, appointment) => apiCall(`/appointments.php?id=${id}`, {
+  update: (id, appointment) => apiCall(`/appointments_standalone.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(appointment),
   }),
-  delete: (id) => apiCall(`/appointments.php?id=${id}`, { method: 'DELETE' }),
+  delete: (id) => apiCall(`/appointments_standalone.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Expenses API
@@ -190,18 +190,18 @@ export const expensesAPI = {
     if (search) params.append('search', search)
     if (category) params.append('category', category)
     const queryString = params.toString()
-    const url = queryString ? `/expenses.php?${queryString}` : '/expenses.php'
+    const url = queryString ? `/expenses_standalone.php?${queryString}` : '/expenses_standalone.php'
     return apiCall(url)
   },
-  add: (expense) => apiCall('/expenses.php', {
+  add: (expense) => apiCall('/expenses_standalone.php', {
     method: 'POST',
     body: JSON.stringify(expense),
   }),
-  update: (id, expense) => apiCall(`/expenses.php?id=${id}`, {
+  update: (id, expense) => apiCall(`/expenses_standalone.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(expense),
   }),
-  delete: (id) => apiCall(`/expenses.php?id=${id}`, { method: 'DELETE' }),
+  delete: (id) => apiCall(`/expenses_standalone.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Transactions API
@@ -213,30 +213,30 @@ export const transactionsAPI = {
     if (endDate) params.append('end_date', endDate)
     if (search) params.append('search', search)
     const queryString = params.toString()
-    const url = queryString ? `/transactions.php?${queryString}` : '/transactions.php'
+    const url = queryString ? `/transactions_standalone.php?${queryString}` : '/transactions_standalone.php'
     return apiCall(url)
   },
-  add: (transaction) => apiCall('/transactions.php', {
+  add: (transaction) => apiCall('/transactions_standalone.php', {
     method: 'POST',
     body: JSON.stringify(transaction),
   }),
-  update: (id, transaction) => apiCall(`/transactions.php?id=${id}`, {
+  update: (id, transaction) => apiCall(`/transactions_standalone.php?id=${id}`, {
     method: 'PUT',
     body: JSON.stringify(transaction),
   }),
-  delete: (id) => apiCall(`/transactions.php?id=${id}`, { method: 'DELETE' }),
+  delete: (id) => apiCall(`/transactions_standalone.php?id=${id}`, { method: 'DELETE' }),
 }
 
 // Dashboard API
 export const dashboardAPI = {
-  getStats: () => apiCall('/dashboard.php'),
+  getStats: () => apiCall('/dashboard_standalone.php'),
 }
 
 // Settings API
 export const settingsAPI = {
-  getAll: () => apiCall('/settings.php'),
-  get: (key) => apiCall(`/settings.php?key=${key}`),
-  update: (settings) => apiCall('/settings.php', {
+  getAll: () => apiCall('/settings_standalone.php'),
+  get: (key) => apiCall(`/settings_standalone.php?key=${key}`),
+  update: (settings) => apiCall('/settings_standalone.php', {
     method: 'POST',
     body: JSON.stringify(settings),
   }),
@@ -244,13 +244,13 @@ export const settingsAPI = {
 
 // Auth API
 export const authAPI = {
-  login: (username, password) => apiCall('/auth.php?action=login', {
+  login: (username, password) => apiCall('/auth_standalone.php?action=login', {
     method: 'POST',
     body: JSON.stringify({ username, password }),
   }),
-  logout: () => apiCall('/auth.php?action=logout', {
+  logout: () => apiCall('/auth_standalone.php?action=logout', {
     method: 'POST',
   }),
-  verify: () => apiCall('/auth.php?action=verify'),
+  verify: () => apiCall('/auth_standalone.php?action=verify'),
 }
 

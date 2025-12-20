@@ -32,11 +32,15 @@ function EnterpriseCustomers() {
     loadCustomers()
   }, [])
 
+  useEffect(() => {
+    filterCustomers()
+  }, [customers, searchQuery])
+
   const loadCustomers = async () => {
     try {
       setLoading(true)
       const { customersAPI } = await import('../services/api')
-      const response = await customersAPI.getAll(searchQuery)
+      const response = await customersAPI.getAll()
       
       console.log('Customers API Response:', response)
       
@@ -74,14 +78,6 @@ function EnterpriseCustomers() {
     }
   }
 
-  // Debounce search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      filterCustomers()
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [searchQuery, customers])
-
   const filterCustomers = () => {
     if (!searchQuery.trim()) {
       setFilteredCustomers(customers)
@@ -91,7 +87,8 @@ function EnterpriseCustomers() {
     const query = searchQuery.toLowerCase().trim()
     const filtered = customers.filter(customer =>
       customer.name.toLowerCase().includes(query) ||
-      customer.phone.includes(query)
+      customer.phone.includes(query) ||
+      (customer.email && customer.email.toLowerCase().includes(query))
     )
     setFilteredCustomers(filtered)
   }

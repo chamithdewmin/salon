@@ -1,24 +1,57 @@
 import React, { useState, useEffect } from 'react'
+import { useNotification } from '../context/NotificationContext'
+import LoadingSpinner from './LoadingSpinner'
+import EmptyState from './EmptyState'
 import '../styles/StaffSalaryEnterprise.css'
 import '../styles/GlobalEnterprise.css'
 
 function EnterpriseStaffSalary() {
+  const { success, error } = useNotification()
   const [staff, setStaff] = useState([])
   const [selectedStaff, setSelectedStaff] = useState('')
   const [startDate, setStartDate] = useState(new Date(new Date().setDate(1)).toISOString().split('T')[0])
   const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0])
   const [salaryData, setSalaryData] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     loadStaff()
   }, [])
 
-  const loadStaff = () => {
-    setStaff([
-      { id: 1, name: 'John Smith', role: 'Senior Stylist' },
-      { id: 2, name: 'Jane Doe', role: 'Stylist' },
-      { id: 3, name: 'Bob Johnson', role: 'Junior Stylist' },
-    ])
+  const loadStaff = async () => {
+    try {
+      setLoading(true)
+      const { staffAPI } = await import('../services/api')
+      const response = await staffAPI.getAll()
+      
+      console.log('Staff Salary Staff API Response:', response)
+      
+      if (response && response.success) {
+        const data = response.data || []
+        console.log('Staff Salary Staff Data:', data)
+        const staffData = Array.isArray(data) ? data.map(s => ({
+          id: s.id,
+          name: s.name,
+          role: s.role || 'Staff',
+        })) : []
+        console.log('Processed Staff Salary Staff Data:', staffData)
+        setStaff(staffData)
+      } else {
+        console.warn('Staff Salary Staff API returned unsuccessful response:', response)
+        setStaff([])
+      }
+    } catch (err) {
+      console.error('Error loading staff:', err)
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load staff: ' + (err.message || 'Unknown error'))
+      setStaff([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   const calculateSalary = () => {
@@ -64,44 +97,56 @@ function EnterpriseStaffSalary() {
             <h3 className="card-title">Calculate Salary</h3>
           </div>
           <div className="card-body">
-            <div className="form-grid">
-              <div className="form-group">
-                <label className="form-label">Staff Member</label>
-                <select
-                  className="input"
-                  value={selectedStaff}
-                  onChange={(e) => setSelectedStaff(e.target.value)}
-                >
-                  <option value="">Select staff member</option>
-                  {staff.map(s => (
-                    <option key={s.id} value={s.id}>{s.name} - {s.role}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-group">
-                <label className="form-label">Start Date</label>
-                <input
-                  type="date"
-                  className="input"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label">End Date</label>
-                <input
-                  type="date"
-                  className="input"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="form-actions">
-              <button className="btn btn-primary" onClick={calculateSalary}>
-                Calculate Salary
-              </button>
-            </div>
+            {loading ? (
+              <LoadingSpinner size="large" text="Loading staff members..." />
+            ) : staff.length === 0 ? (
+              <EmptyState
+                icon="👥"
+                title="No staff members found"
+                message="Get started by adding staff members."
+              />
+            ) : (
+              <>
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label className="form-label">Staff Member</label>
+                    <select
+                      className="input"
+                      value={selectedStaff}
+                      onChange={(e) => setSelectedStaff(e.target.value)}
+                    >
+                      <option value="">Select staff member</option>
+                      {staff.map(s => (
+                        <option key={s.id} value={s.id}>{s.name} - {s.role}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Start Date</label>
+                    <input
+                      type="date"
+                      className="input"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">End Date</label>
+                    <input
+                      type="date"
+                      className="input"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="form-actions">
+                  <button className="btn btn-primary" onClick={calculateSalary}>
+                    Calculate Salary
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
 

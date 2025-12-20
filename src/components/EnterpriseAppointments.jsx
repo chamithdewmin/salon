@@ -358,20 +358,39 @@ function EnterpriseAppointments() {
           staffAPI.getAll()
         ])
         
-        if (servicesRes.success && servicesRes.data) {
-          const servicesData = Array.isArray(servicesRes.data) ? servicesRes.data : []
-          setServices(servicesData.map(s => s.name))
+        console.log('Appointments Dropdown Services API Response:', servicesRes)
+        console.log('Appointments Dropdown Staff API Response:', staffRes)
+        
+        if (servicesRes && servicesRes.success) {
+          const servicesData = servicesRes.data || []
+          console.log('Appointments Dropdown Services Data:', servicesData)
+          const processedServices = Array.isArray(servicesData) ? servicesData.map(s => s.name) : []
+          console.log('Processed Appointments Services:', processedServices)
+          setServices(processedServices)
         } else {
+          console.warn('Appointments Dropdown Services API returned unsuccessful response:', servicesRes)
           setServices([])
         }
-        if (staffRes.success && staffRes.data) {
-          const staffData = Array.isArray(staffRes.data) ? staffRes.data : []
-          setStaffMembers(staffData.map(s => s.name))
+        
+        if (staffRes && staffRes.success) {
+          const staffData = staffRes.data || []
+          console.log('Appointments Dropdown Staff Data:', staffData)
+          const processedStaff = Array.isArray(staffData) ? staffData.map(s => s.name) : []
+          console.log('Processed Appointments Staff:', processedStaff)
+          setStaffMembers(processedStaff)
         } else {
+          console.warn('Appointments Dropdown Staff API returned unsuccessful response:', staffRes)
           setStaffMembers([])
         }
       } catch (err) {
         console.error('Error loading dropdown data:', err)
+        console.error('Error details:', {
+          message: err.message,
+          stack: err.stack,
+          response: err.response
+        })
+        setServices([])
+        setStaffMembers([])
       }
     }
     loadDropdownData()

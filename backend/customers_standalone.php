@@ -1,7 +1,6 @@
 <?php
 /**
- * Customers Endpoint - Standalone PHP
- * No framework dependencies, direct SQL queries
+ * Customers Endpoint - Standalone PHP (UI-SAFE VERSION)
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -12,14 +11,23 @@ $username = 'u897936987_magical';
 $password = 'SalonMagical2025';
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo = new PDO(
+        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        $username,
+        $password,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        ]
+    );
 
     $method = $_SERVER['REQUEST_METHOD'];
 
     switch ($method) {
+
+        /* ================= GET ================= */
         case 'GET':
+
             $search = $_GET['search'] ?? '';
             $id = $_GET['id'] ?? null;
 
@@ -34,34 +42,32 @@ try {
                     exit;
                 }
 
-                // Get customer history
-                $stmt = $pdo->prepare("SELECT * FROM appointments WHERE customer_id = ? ORDER BY date DESC LIMIT 10");
-                $stmt->execute([$id]);
-                $customer['history'] = $stmt->fetchAll();
-
                 echo json_encode(['success' => true, 'data' => $customer]);
-            } else {
-                $sql = "SELECT id, name, phone, email, address, loyalty_points, total_visits, total_spent, created_at, updated_at FROM customers WHERE 1=1";
-                $params = [];
-
-                if ($search) {
-                    $sql .= " AND (name LIKE ? OR phone LIKE ? OR email LIKE ?)";
-                    $searchTerm = "%$search%";
-                    $params = [$searchTerm, $searchTerm, $searchTerm];
-                }
-
-                $sql .= " ORDER BY name ASC";
-                $stmt = $pdo->prepare($sql);
-                $stmt->execute($params);
-                $customers = $stmt->fetchAll();
-
-                echo json_encode(['success' => true, 'data' => $customers]);
+                exit;
             }
-            break;
 
+            $sql = "SELECT * FROM customers WHERE 1=1";
+            $params = [];
+
+            if ($search) {
+                $sql .= " AND (name LIKE ? OR phone LIKE ? OR email LIKE ?)";
+                $term = "%$search%";
+                $params = [$term, $term, $term];
+            }
+
+            $sql .= " ORDER BY name ASC";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+
+            echo json_encode(['success' => true, 'data' => $stmt->fetchAll()]);
+            exit;
+
+
+        /* ================= POST ================= */
         case 'POST':
-            $input = file_get_contents('php://input');
-            $data = json_decode($input, true);
+
+            $data = json_decode(file_get_contents('php://input'), true);
 
             if (empty($data['name']) || empty($data['phone'])) {
                 http_response_code(400);
@@ -69,40 +75,27 @@ try {
                 exit;
             }
 
-            // Check if phone exists
             $stmt = $pdo->prepare("SELECT id FROM customers WHERE phone = ?");
             $stmt->execute([$data['phone']]);
             if ($stmt->fetch()) {
                 http_response_code(400);
-                echo json_encode(['success' => false, 'message' => 'Customer with this phone already exists']);
+                echo json_encode(['success' => false, 'message' => 'Customer already exists']);
                 exit;
             }
 
-            $name = htmlspecialchars(trim($data['name']));
-            $phone = htmlspecialchars(trim($data['phone']));
-            $email = !empty($data['email']) ? filter_var(trim($data['email']), FILTER_SANITIZE_EMAIL) : null;
-            $address = !empty($data['address']) ? htmlspecialchars(trim($data['address'])) : null;
-            $loyalty_points = isset($data['loyalty_points']) ? (int)$data['loyalty_points'] : 0;
-            $total_visits = isset($data['total_visits']) ? (int)$data['total_visits'] : 0;
-            $total_spent = isset($data['total_spent']) ? (float)$data['total_spent'] : 0.00;
+            $stmt = $pdo->prepare("
+                INSERT INTO customers (name, phone, email, address, loyalty_points, total_visits, total_spent)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ");
 
-            if ($email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                http_response_code(400);
-                echo json_encode(['success' => false, 'message' => 'Invalid email']);
-                exit;
-            }
-
-            $sql = "INSERT INTO customers (name, phone, email, address, loyalty_points, total_visits, total_spent) 
-                    VALUES (:name, :phone, :email, :address, :loyalty_points, :total_visits, :total_spent)";
-            $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                ':name' => $name,
-                ':phone' => $phone,
-                ':email' => $email,
-                ':address' => $address,
-                ':loyalty_points' => $loyalty_points,
-                ':total_visits' => $total_visits,
-                ':total_spent' => $total_spent
+                trim($data['name']),
+                trim($data['phone']),
+                $data['email'] ?? null,
+                $data['address'] ?? null,
+                $data['loyalty_points'] ?? 0,
+                $data['total_visits'] ?? 0,
+                $data['total_spent'] ?? 0
             ]);
 
             http_response_code(201);
@@ -111,9 +104,12 @@ try {
                 'message' => 'Customer created',
                 'id' => $pdo->lastInsertId()
             ]);
-            break;
+            exit;
 
+
+        /* ================= PUT ================= */
         case 'PUT':
+
             $id = $_GET['id'] ?? null;
             if (!$id) {
                 http_response_code(400);
@@ -121,40 +117,38 @@ try {
                 exit;
             }
 
-            $input = file_get_contents('php://input');
-            $data = json_decode($input, true);
+            $data = json_decode(file_get_contents('php://input'), true);
 
             $updates = [];
             $params = [];
-            $allowedFields = ['name', 'phone', 'email', 'address', 'loyalty_points', 'total_visits', 'total_spent'];
+            $fields = ['name','phone','email','address','loyalty_points','total_visits','total_spent'];
 
-            foreach ($allowedFields as $field) {
+            foreach ($fields as $field) {
                 if (isset($data[$field])) {
-                    if ($field === 'email' && $data[$field] && !filter_var($data[$field], FILTER_VALIDATE_EMAIL)) {
-                        http_response_code(400);
-                        echo json_encode(['success' => false, 'message' => 'Invalid email']);
-                        exit;
-                    }
                     $updates[] = "$field = ?";
                     $params[] = $data[$field];
                 }
             }
 
-            if (empty($updates)) {
+            if (!$updates) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'No fields to update']);
                 exit;
             }
 
             $params[] = $id;
-            $sql = "UPDATE customers SET " . implode(', ', $updates) . " WHERE id = ?";
-            $stmt = $pdo->prepare($sql);
+            $stmt = $pdo->prepare(
+                "UPDATE customers SET " . implode(', ', $updates) . " WHERE id = ?"
+            );
             $stmt->execute($params);
 
             echo json_encode(['success' => true, 'message' => 'Customer updated']);
-            break;
+            exit;
 
+
+        /* ================= DELETE ================= */
         case 'DELETE':
+
             $id = $_GET['id'] ?? null;
             if (!$id) {
                 http_response_code(400);
@@ -166,7 +160,8 @@ try {
             $stmt->execute([$id]);
 
             echo json_encode(['success' => true, 'message' => 'Customer deleted']);
-            break;
+            exit;
+
 
         default:
             http_response_code(405);
@@ -174,12 +169,7 @@ try {
     }
 
 } catch (PDOException $e) {
-    error_log("Customers Error: " . $e->getMessage());
+    error_log('Customers API Error: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Database error']);
-} catch (Exception $e) {
-    error_log("Customers Error: " . $e->getMessage());
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
 }
-?>

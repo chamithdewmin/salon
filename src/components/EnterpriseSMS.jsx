@@ -25,20 +25,30 @@ function EnterpriseSMS() {
       const { customersAPI } = await import('../services/api')
       const response = await customersAPI.getAll()
       
-      if (response.success) {
+      console.log('SMS Customers API Response:', response)
+      
+      if (response && response.success) {
         const data = response.data || []
+        console.log('SMS Customers Data:', data)
         const customersData = Array.isArray(data) ? data.map(c => ({
           id: c.id,
           name: c.name,
           phone: c.phone,
         })) : []
+        console.log('Processed SMS Customers Data:', customersData)
         setCustomers(customersData)
       } else {
+        console.warn('SMS Customers API returned unsuccessful response:', response)
         setCustomers([])
       }
     } catch (err) {
       console.error('Error loading customers:', err)
-      error('Error loading customers')
+      console.error('Error details:', {
+        message: err.message,
+        stack: err.stack,
+        response: err.response
+      })
+      error('Failed to load customers: ' + (err.message || 'Unknown error'))
       setCustomers([])
     }
   }
